@@ -1,0 +1,1090 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MiPlan</title>
+<meta name="description" content="MiPlan — seguimiento de planes anuales">
+<meta name="theme-color" content="#26262a">
+<!-- MiPlan v1.0.0 -->
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MiPlan">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+/* ===================== Tokens (paleta Tilde) ===================== */
+:root{
+  --bg:#f4eee4; --surface:#fffaf2; --surface-2:#efe6d8; --border:#e1d6c4;
+  --text:#2a2a2e; --muted:#6e675e; --accent:#7f62cc; --accent-strong:#6447b5; --accent-soft:#ebe4fa; --on-accent:#ffffff;
+  --header:#26262a; --on-header:#f4eee4;
+  --ok:#16a34a; --bad:#dc2626; --warn:#c27c00; --nr:#86868e; --blue:#2f6fdf; --base:#c9bfae;
+  --shadow:0 1px 2px rgba(40,30,20,.06),0 4px 14px rgba(40,30,20,.06);
+  --radius:14px; --nav-h:64px;
+  --font:'DM Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif; --display:'Bebas Neue',var(--font);
+}
+:root[data-theme="dark"]{
+  --bg:#1b1b1e; --surface:#252529; --surface-2:#2f2f34; --border:#3b3b42;
+  --text:#f2ede5; --muted:#a8a29a; --accent:#b49ef0; --accent-strong:#c9b8ff; --accent-soft:#342d4a; --on-accent:#1b1b1e;
+  --header:#141416; --on-header:#f2ede5;
+  --ok:#22c55e; --bad:#f05252; --warn:#f5b301; --nr:#9a9aa2; --blue:#6aa0ff; --base:#55525a;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:16px;line-height:1.4;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ===================== Header ===================== */
+.hdr{position:sticky;top:0;z-index:30;background:var(--header);color:var(--on-header);display:flex;align-items:center;gap:8px;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top))}
+.brand{display:flex;align-items:center;gap:8px;font-family:var(--display);font-size:1.7rem;letter-spacing:.06em;line-height:1}
+.brand svg{width:28px;height:28px}
+.brand .ver{font-family:var(--font);font-size:.7rem;letter-spacing:0;opacity:.6;margin-left:2px}
+.hdr .sp{flex:1}
+.sync{display:flex;align-items:center;gap:7px;font-size:.8rem;font-weight:600;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:inherit;border-radius:999px;padding:5px 11px 5px 9px;max-width:42vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sync:hover{background:rgba(255,255,255,.13)}
+.sync .dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--ok)}
+.sync.saving .dot{background:#f5b301;animation:pulse 1s infinite}
+.sync.pending .dot{background:#f05252}
+.sync.off .dot{background:#9a9aa2}
+.dotg2{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:-1px;background:var(--ok)}
+.dotg2.saving{background:#f5b301}.dotg2.pending{background:var(--bad)}.dotg2.off{background:var(--nr)}
+@keyframes pulse{50%{opacity:.3}}
+.icon-btn{background:transparent;border:0;color:inherit;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;flex:none}
+.icon-btn:hover{background:rgba(255,255,255,.1)}
+.icon-btn svg{width:20px;height:20px}
+.me-btn{border:0;width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:.8rem;flex:none}
+.btn-install{background:var(--accent);color:var(--on-accent);border:0;border-radius:10px;padding:7px 12px;font-weight:600;font-size:.85rem}
+.upd-bar{background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 12px;font-weight:600;font-size:.9rem}
+.upd-bar button{border:0;background:var(--on-accent);color:var(--accent-strong);border-radius:8px;padding:5px 12px;font-weight:700}
+@media (max-width:520px){.brand .ver{display:none}}
+
+/* ===================== Layout ===================== */
+.layout{display:flex;min-height:calc(100vh - 60px)}
+.nav{display:flex}
+.nav button{background:transparent;border:0;display:flex;align-items:center;gap:10px;color:var(--muted);font-weight:600}
+.nav button svg{width:22px;height:22px;flex:none}
+.nav button.on{color:var(--accent-strong)}
+main{flex:1;padding:16px;padding-bottom:calc(var(--nav-h) + 24px + env(safe-area-inset-bottom))}
+.wrap{max-width:1180px;margin:0 auto}
+@media (max-width:899px){
+  .nav{position:fixed;bottom:0;left:0;right:0;z-index:25;background:var(--surface);border-top:1px solid var(--border);height:calc(var(--nav-h) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom)}
+  .nav button{flex:1;flex-direction:column;justify-content:center;gap:3px;font-size:.72rem}
+  .nav .nav-toggle{display:none}
+}
+@media (min-width:900px){
+  .nav{flex-direction:column;width:210px;padding:18px 10px;gap:4px;border-right:1px solid var(--border);background:var(--surface);position:sticky;top:60px;height:calc(100vh - 60px);transition:width .15s}
+  .nav button{padding:11px 14px;border-radius:10px;font-size:.95rem}
+  .nav button:hover{background:var(--surface-2)}
+  .nav button.on{background:var(--accent-soft)}
+  .nav .nav-toggle{margin-top:auto}
+  main{padding:24px 28px 40px}
+  body.nav-col .nav{width:68px;padding:18px 8px}
+  body.nav-col .nav button{justify-content:center;padding:11px 0}
+  body.nav-col .nav button span{display:none}
+}
+
+/* ===================== Componentes ===================== */
+h1.title{font-family:var(--display);font-weight:400;font-size:2.1rem;letter-spacing:.04em;margin:2px 0 2px;line-height:1.05}
+.subtitle{color:var(--muted);margin:0 0 16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.pad{padding:16px}
+.row{display:flex;align-items:center;gap:10px}
+.wrapr{flex-wrap:wrap}
+.grow{flex:1}
+.btn{border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:10px 15px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
+.btn svg{width:18px;height:18px}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.primary:hover{background:var(--accent-strong)}
+.btn.block{width:100%}
+.btn.big{padding:14px 18px;font-size:1.05rem}
+.btn.sm{padding:6px 11px;font-size:.85rem;border-radius:10px;min-height:36px}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.busy{pointer-events:none;opacity:.7}
+.btn.busy::after{content:'';width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.mini-btn{border:1px solid var(--border);background:var(--surface);border-radius:8px;width:32px;height:32px;display:inline-grid;place-items:center;flex:none;color:var(--muted);vertical-align:middle}
+.mini-btn:hover{color:var(--accent-strong);border-color:var(--accent)}
+.mini-btn svg{width:16px;height:16px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field label{font-size:.85rem;font-weight:600;color:var(--muted)}
+.input{width:100%;background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:11px 13px;outline:none;font-size:16px}
+.input:focus{border-color:var(--accent)}
+textarea.input{resize:vertical;min-height:72px}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0 12px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.search{position:relative}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted)}
+.search .input{padding-left:40px}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:.75rem;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--surface-2);color:var(--muted);white-space:nowrap;vertical-align:middle}
+.chip.acc{background:var(--accent-soft);color:var(--accent-strong)}
+.chip.off{background:transparent;border:1px dashed var(--border)}
+.bar{height:7px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.bar>span{display:block;height:100%;background:var(--accent);border-radius:99px}
+.av{width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent-strong);display:inline-grid;place-items:center;font-size:.7rem;font-weight:700;flex:none;vertical-align:middle}
+.av.none{background:transparent;border:1px dashed var(--border);color:var(--muted)}
+.dv-ok{color:var(--ok)}.dv-warn{color:var(--warn)}.dv-bad{color:var(--bad)}
+.empty{padding:30px 16px;text-align:center;color:var(--muted)}
+.sec{font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 2px 8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.kpi{padding:12px 14px}
+.kpi .v{font-family:var(--display);font-size:2rem;letter-spacing:.03em;line-height:1}
+.kpi .l{font-size:.8rem;color:var(--muted);margin-top:4px}
+
+/* ===================== Mis temas ===================== */
+.list{display:flex;flex-direction:column;gap:8px}
+.tk{display:flex;gap:12px;align-items:center;padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-left:5px solid var(--accent);border-radius:var(--radius);text-align:left;width:100%;cursor:pointer}
+.tk:hover{border-color:var(--accent)}
+.tk .cd{font-weight:700;font-size:.78rem;color:var(--accent-strong)}
+.tk .nm{font-weight:600}
+.tk .s{font-size:.8rem;color:var(--muted)}
+.tk .pc{font-family:var(--display);font-size:1.7rem;line-height:1;min-width:54px;text-align:right}
+.tk .side{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:none}
+
+/* ===================== Árbol del plan ===================== */
+.tbl-wrap{overflow:auto;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}
+.tree{width:100%;border-collapse:separate;border-spacing:0;font-size:.9rem}
+.tree th,.tree td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+.tree th{background:var(--surface-2);font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);position:sticky;top:0;z-index:1}
+.tree td.n{white-space:normal;min-width:190px}
+.tree td.r,.tree th.r{text-align:right}
+.tree tr.l1 td{background:var(--accent-soft);font-weight:700}
+.tree tr.l2 td{font-weight:600}
+.tree tr.l3{cursor:pointer}
+.tree tr.l3:hover td{background:var(--surface-2)}
+.tree tr.oc td{opacity:.55}
+.tree tr:last-child td{border-bottom:0}
+.tog{border:0;background:transparent;width:24px;height:24px;padding:0;vertical-align:middle;color:var(--muted)}
+.tog svg{width:16px;height:16px}
+.mini{display:inline-block;width:64px;vertical-align:middle;margin-right:6px}
+.acts-cell{text-align:right}
+.acts-cell .mini-btn{margin-left:4px}
+@media (max-width:760px){.tree .hm{display:none}}
+
+/* ===================== Modal / toast / pantallas ===================== */
+.modal-bg{position:fixed;inset:0;background:rgba(10,10,12,.55);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+@media (min-width:700px){.modal-bg{align-items:center;padding:20px}}
+.modal{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+@media (min-width:700px){.modal{border-radius:20px}}
+.modal.wide{max-width:860px}
+.modal h2{font-family:var(--display);font-weight:400;font-size:1.7rem;letter-spacing:.03em;margin:0 0 4px;line-height:1.1}
+.modal .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.notice{background:var(--accent-soft);color:var(--accent-strong);border-radius:12px;padding:10px 12px;font-size:.88rem;font-weight:500;margin:10px 0}
+.err{color:var(--bad);font-size:.88rem;min-height:1.2em;margin-top:6px}
+.kvg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
+.kvg div{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:8px 10px}
+.kvg span{display:block;font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.kvg b{font-size:.95rem}
+.kv{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--border);font-size:.9rem}
+.kv:first-child{border-top:0}
+.kv>span{color:var(--muted)}
+.kv>b{font-weight:600;text-align:right}
+.kv.col{flex-direction:column;align-items:flex-start;gap:3px}
+.kv.col>b{text-align:left}
+.tarea{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--border)}
+.tarea:first-child{border-top:0}
+.tarea .f{font-weight:700;font-size:.85rem;color:var(--accent-strong);min-width:48px}
+.tarea .u{font-size:.78rem;color:var(--muted)}
+.tl{display:flex;flex-direction:column}
+.te{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--border)}
+.te:first-child{border-top:0}
+.te .ico{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);color:var(--muted)}
+.te .ico svg{width:16px;height:16px}
+.te.cambio .ico{background:var(--accent-soft);color:var(--accent-strong)}
+.te.tarea .ico{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.te .h{font-size:.8rem;color:var(--muted)}
+.te .h b{color:var(--text)}
+.te .x{margin-top:2px;overflow-wrap:anywhere}
+.te .ob{margin-top:4px;padding:6px 10px;background:var(--surface-2);border-radius:10px;font-size:.9rem;overflow-wrap:anywhere}
+.toasts{position:fixed;left:50%;transform:translateX(-50%);top:calc(66px + env(safe-area-inset-top));z-index:80;display:flex;flex-direction:column;gap:8px;width:min(92vw,420px);pointer-events:none}
+@media (min-width:900px){.toasts{top:auto;bottom:24px}}
+.toast{background:var(--header);color:var(--on-header);padding:12px 16px;border-radius:12px;box-shadow:var(--shadow);font-size:.92rem;animation:tin .2s}
+.toast.error{background:var(--bad);color:#fff}
+@keyframes tin{from{opacity:0;transform:translateY(-8px)}}
+.screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.login{width:100%;max-width:400px;padding:28px 24px}
+.login .logo{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:22px}
+.login .logo svg{width:64px;height:64px}
+.login .logo .n{font-family:var(--display);font-size:2.6rem;letter-spacing:.08em;line-height:1}
+.pin-input{letter-spacing:.5em;text-align:center;font-size:1.5rem;font-weight:700}
+.spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 14px}
+.center{text-align:center}
+</style>
+</head>
+<body>
+
+<div id="screen" class="screen hidden"></div>
+
+<div id="app" class="hidden">
+  <header class="hdr">
+    <div class="brand"><span id="brandIcon"></span><span id="brandName">MiPlan</span><span class="ver" id="brandVer"></span></div>
+    <div class="sp"></div>
+    <button class="sync ok" id="sync" title="Sincronización"><span class="dot"></span><span id="syncTxt">…</span></button>
+    <button class="btn-install hidden" id="btnInstall">Instalar</button>
+    <button class="icon-btn" id="btnTheme" title="Modo claro / oscuro" aria-label="Cambiar tema"></button>
+    <button class="me-btn" id="btnMe" title="Mi cuenta" aria-label="Mi cuenta"></button>
+  </header>
+  <div class="upd-bar hidden" id="updBar">Hay una versión nueva <button id="btnUpd">Actualizar</button></div>
+  <div class="layout">
+    <nav class="nav" id="nav"></nav>
+    <main id="main"></main>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+<div id="modalRoot"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   MiPlan — PWA de seguimiento de planes anuales · v1.0.0 · 07-dic-2026
+   Backend: MiPlan_v1.0.0.gs (GAS Web App). Base: Tilde v1.1.0 (local-first).
+   Jerarquía: Proyecto › Plan › Eje › Tema › Tarea.
+   Cambios por campo: cada cambio viaja como { entidad, id, campos, mod } y se aplica campo a campo.
+   ===================================================================== */
+const CONFIG = {
+  APP_NAME: 'MiPlan',                // parametrizable
+  APP_VERSION: '1.0.0',
+  GAS_URL: 'https://script.google.com/macros/s/AKfycbym3WtpGwqZnN5bXdj7rpTfsKm_XRKBJDRLa-QfIMuWBvFMuHf9Jv8sOYH5EQR7WVFR/exec',
+  LS: 'miplan_',
+  VERSION_URL: 'version.json',
+  VERSION_CHECK_MS: 600000           // aviso de versión nueva: al volver a la app y cada 10 min
+};
+
+/* ---------------- Íconos ---------------- */
+const ICONS = {
+  logo: '<svg viewBox="0 0 512 512"><rect width="512" height="512" rx="120" fill="#3a3a42"/><rect x="96" y="140" width="200" height="56" rx="16" fill="#b49ef0"/><rect x="176" y="228" width="240" height="56" rx="16" fill="#f4eee4"/><rect x="136" y="316" width="150" height="56" rx="16" fill="#f4eee4" opacity=".55"/><path d="M330 340l28 28 56-64" stroke="#b49ef0" stroke-width="30" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  mis: '<path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/>',
+  plan: '<path d="M4 5h6M8 12h8M12 19h8M4 5v7h4M8 12v7h4"/>',
+  chev: '<path d="M9 5l7 7-7 7"/>', down: '<path d="M6 9l6 6 6-6"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/>',
+  moon: '<path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16v4z"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+  msg: '<path d="M4 5h16v11H9l-5 4z"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', flag: '<path d="M5 21V4h11l-2 4 2 4H5"/>',
+  colL: '<path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/>', colR: '<path d="M13 17l5-5-5-5M6 17l5-5-5-5"/>',
+  sync: '<path d="M20 11a8 8 0 00-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0014.5 4.5L20 16M20 20v-4h-4"/>'
+};
+function ic(n) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + ICONS[n] + '</svg>'; }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+const $ = s => document.querySelector(s);
+
+/* ---------------- Storage ---------------- */
+const store = {
+  get(k, def) { try { const v = localStorage.getItem(CONFIG.LS + k); return v == null ? def : JSON.parse(v); } catch (e) { return def; } },
+  set(k, v) { try { localStorage.setItem(CONFIG.LS + k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(CONFIG.LS + k); } catch (e) {} }
+};
+
+/* ---------------- Tema claro / oscuro ---------------- */
+function applyTheme(t) {
+  if (!t) { t = store.get('theme', null); if (!t) t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; }
+  document.documentElement.setAttribute('data-theme', t);
+  const b = $('#btnTheme'); if (b) b.innerHTML = ic(t === 'dark' ? 'sun' : 'moon');
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === 'dark' ? '#141416' : '#26262a';
+}
+function toggleTheme() { const t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'; store.set('theme', t); applyTheme(t); }
+
+/* ---------------- Toast / modal ---------------- */
+function toast(msg, type) {
+  const el = document.createElement('div');
+  el.className = 'toast' + (type === 'error' ? ' error' : '');
+  el.textContent = msg;
+  $('#toasts').appendChild(el);
+  setTimeout(() => el.remove(), type === 'error' ? 6000 : 2600);
+}
+function openModal(html, wide) {
+  const prev = document.querySelector('.modal'); const scr = prev ? prev.scrollTop : 0;
+  $('#modalRoot').innerHTML = '<div class="modal-bg" id="modalBg"><div class="modal' + (wide ? ' wide' : '') + '" role="dialog">' + html + '</div></div>';
+  $('#modalBg').addEventListener('click', e => { if (e.target.id === 'modalBg') closeModal(); });
+  return scr;
+}
+function closeModal() { $('#modalRoot').innerHTML = ''; S.open = null; S.panelSync = false; }
+function setBusy(btn, on) { if (btn) { btn.classList.toggle('busy', on); btn.disabled = on; } }
+
+/* =====================================================================
+   Fechas y formato
+   ===================================================================== */
+const pad2 = n => String(n).padStart(2, '0');
+const hoyStr = () => { const d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); };
+const D = s => { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1); };
+const DAY = 864e5;
+const fmtD = s => s && /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : (s || '—');
+const fmtDM = s => s && /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(8, 10) + '/' + s.slice(5, 7) : (s || '—');
+const hhmm = iso => { const d = new Date(iso); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
+const fechaHora = iso => { const d = new Date(iso); return pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + hhmm(iso); };
+const r0 = Math.round;
+function uid(prefijo) {
+  const r = (window.crypto && crypto.randomUUID) ? crypto.randomUUID().replace(/-/g, '') : (Date.now().toString(16) + Math.random().toString(16).slice(2));
+  return prefijo + '-' + r.slice(0, 12);
+}
+
+/* =====================================================================
+   API — GET para leer, POST para validarPIN y el lote de cambios (patrón Tilde)
+   ===================================================================== */
+const RETRY_MS = [3000, 8000, 20000, 30000];
+function getSession() { return store.get('session', null); }
+function netError(msg) { const e = new Error(msg || 'Sin conexión'); e.network = true; return e; }
+async function http(method, params) {
+  if (navigator.onLine === false) throw netError('Sin red');
+  if (!CONFIG.GAS_URL) throw netError('Falta GAS_URL');
+  let res;
+  try {
+    if (method === 'GET') {
+      const qs = Object.keys(params).filter(k => params[k] != null && params[k] !== '').map(k => encodeURIComponent(k) + '=' + encodeURIComponent(params[k])).join('&');
+      res = await fetch(CONFIG.GAS_URL + '?' + qs + '&_=' + Date.now(), { method: 'GET', redirect: 'follow', cache: 'no-store' });
+    } else {
+      res = await fetch(CONFIG.GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(params), redirect: 'follow' });
+    }
+  } catch (e) { throw netError(); }
+  if (!res.ok) throw netError('HTTP ' + res.status);       // el 404 intermitente de Apps Script cae acá → reintento
+  const txt = await res.text();
+  try { return JSON.parse(txt); } catch (e) { throw netError('Respuesta no válida del servidor'); }
+}
+const esRevocada = r => r && r.motivo === 'sesion_invalida';
+
+/* =====================================================================
+   Estado + copia local
+   ===================================================================== */
+const vacio = () => ({ me: null, usuarios: [], catalogos: { ejes: [], areas: [], estadosTema: [], estadosTarea: [] }, proyectos: [], planes: [], planEjes: [], temas: [], tareas: [], historial: [] });
+const S = {
+  data: store.get('data', null) || vacio(),
+  view: 'mis', proyectoId: store.get('proyecto', ''),
+  col: new Set(), q: '', verOcultos: false,
+  open: null, panelSync: false
+};
+let queue = store.get('queue', []);
+let syncErrors = store.get('syncErrors', []);
+let lastSync = store.get('lastSync', null);
+const SY = { flushing: false, pulling: false, inflight: 0, fallas: 0, lastError: '', timer: null, flushSeq: 0 };
+function persist() { store.set('data', S.data); store.set('queue', queue); store.set('syncErrors', syncErrors); store.set('lastSync', lastSync); }
+
+/* ---------------- Accesos y catálogos ---------------- */
+const me = () => S.data.me || { email: (getSession() || {}).email || '', nombre: '', rol: 'visita' };
+const rol = () => me().rol;
+const isAdmin = () => rol() === 'admin';
+const usuario = em => S.data.usuarios.find(u => u.email === em);
+const nombreDe = em => em ? ((usuario(em) || {}).nombre || em) : 'Sin asignar';
+const iniciales = em => em ? nombreDe(em).split(/\s+/).map(x => x[0] || '').join('').slice(0, 2).toUpperCase() : '–';
+const eje = id => S.data.catalogos.ejes.find(e => e.id === id) || { id, nombre: '(eje ' + id + ')' };
+const area = id => S.data.catalogos.areas.find(a => a.id === id);
+const estTema = n => S.data.catalogos.estadosTema.find(e => e.estado === n) || { estado: n || '—', color: 'gris' };
+const estTarea = n => S.data.catalogos.estadosTarea.find(e => e.estado === n) || { estado: n || '—', color: 'gris', cuentaTotal: true };
+const COLORES = { gris: '--nr', lila: '--accent', violeta: '--accent', verde: '--ok', rojo: '--bad', ambar: '--warn', ámbar: '--warn', amarillo: '--warn', naranja: '--warn', azul: '--blue' };
+function colorCss(c) { c = String(c || '').trim().toLowerCase(); if (/^#[0-9a-f]{3,8}$/.test(c)) return c; return 'var(' + (COLORES[c] || '--nr') + ')'; }
+function chipEstado(e) { const c = colorCss(e.color); return '<span class="chip" style="background:color-mix(in srgb,' + c + ' 16%,transparent);color:' + c + '">' + esc(e.estado) + '</span>'; }
+const avatar = em => '<span class="av' + (em ? '' : ' none') + '" title="' + esc(nombreDe(em)) + '">' + esc(iniciales(em)) + '</span>';
+
+const proyecto = id => S.data.proyectos.find(p => p.id === id);
+const plan = id => S.data.planes.find(p => p.id === id);
+const planEje = id => S.data.planEjes.find(p => p.id === id);
+const tema = id => S.data.temas.find(t => t.id === id);
+const tarea = id => S.data.tareas.find(t => t.id === id);
+const byNum = (a, b) => a.num - b.num;
+const planesDe = pid => S.data.planes.filter(p => p.proyectoId === pid).sort(byNum);
+const ejesDe = plid => S.data.planEjes.filter(p => p.planId === plid).sort(byNum);
+const temasDe = peid => S.data.temas.filter(t => t.planEjeId === peid).sort(byNum);
+const tareasDe = tid => S.data.tareas.filter(t => t.temaId === tid);
+const codPlan = p => String(p.num);
+const codEje = pe => { const p = plan(pe.planId); return (p ? p.num : '?') + '.' + pe.num; };
+const codTema = t => { const pe = planEje(t.planEjeId); return (pe ? codEje(pe) : '?') + '.' + t.num; };
+const temaPadres = t => { const pe = planEje(t.planEjeId); const p = pe && plan(pe.planId); return { pe, p, pr: p && proyecto(p.proyectoId) }; };
+const visibleTema = t => { const { pe, p } = temaPadres(t); return t.activo && pe && pe.activo && p && p.activo; };
+function proyectoActual() {
+  let p = proyecto(S.proyectoId);
+  if (!p) { p = S.data.proyectos.slice().sort((a, b) => b.anio - a.anio)[0]; if (p) { S.proyectoId = p.id; store.set('proyecto', p.id); } }
+  return p;
+}
+const temasProyecto = pid => S.data.temas.filter(t => { const { pr } = temaPadres(t); return pr && pr.id === pid && visibleTema(t); });
+
+/* ---------------- Cálculos (avance ponderado, planificado por línea base) ---------------- */
+const clamp = x => Math.max(0, Math.min(1, x));
+const dur = t => Math.max(1, (D(t.fin) - D(t.inicio)) / DAY + 1);
+const peso = t => t.peso > 0 ? t.peso : dur(t);
+const planT = (t, d) => { const bi = t.baseInicio || t.inicio, bf = t.baseFin || t.fin; return clamp((d - D(bi)) / (D(bf) - D(bi) + DAY)) * 100; };
+function agg(L, fn) { let sw = 0, sv = 0; L.forEach(t => { const w = peso(t); sw += w; sv += w * fn(t); }); return sw ? sv / sw : 0; }
+const HOY = () => D(hoyStr());
+const realDe = L => agg(L, t => t.avance || 0);
+const planDe = L => { const h = HOY(); return agg(L, t => planT(t, h)); };
+const semCls = dv => dv >= -3 ? 'ok' : dv >= -15 ? 'warn' : 'bad';
+const dvTxt = dv => (dv > 0 ? '+' : '') + r0(dv) + ' pp';
+function atrasado(t) {
+  const e = estTema(t.estado);
+  if (e.cierra) return false;
+  return !!e.atrasa || D(t.fin) < HOY() || planT(t, HOY()) - (t.avance || 0) > 15;
+}
+function contador(t) {
+  let tot = 0, ter = 0;
+  tareasDe(t.id).forEach(x => { if (!x.activo) return; const e = estTarea(x.estado); if (e.cuentaTotal !== false) tot++; if (e.cuentaTerminada) ter++; });
+  return { tot, ter };
+}
+const canTema = t => !!t && (isAdmin() || (rol() === 'edicion' && t.asignado === me().email));
+const nextNum = arr => (arr.length ? Math.max(...arr.map(x => x.num || 0)) : 0) + 1;
+
+/* =====================================================================
+   Cambios: se aplican al instante en la copia local y se encolan para subir
+   ===================================================================== */
+const COLS = { proyecto: 'proyectos', plan: 'planes', planEje: 'planEjes', tema: 'temas', tarea: 'tareas' };
+const INMUT = ['proyectoId', 'planId', 'planEjeId', 'temaId', 'num'];
+function temaIdDeOp(D0, o) {
+  if (o.entidad === 'tema') return o.id;
+  if (o.entidad === 'tarea') { const x = D0.tareas.find(y => y.id === o.id); return x ? x.temaId : (o.campos.temaId || ''); }
+  if (o.entidad === 'comentario') return o.campos.temaId;
+  return '';
+}
+function histLocal(D0, h) { if (!D0.historial.some(x => x.id === h.id)) D0.historial.push(Object.assign({ pend: true }, h)); }
+function applyOp(D0, o) {
+  const base = { fecha: o.mod, usuario: o.user, entidad: o.entidad, entidadId: o.id };
+  const temaId = temaIdDeOp(D0, o);
+  if (o.entidad === 'comentario') { histLocal(D0, Object.assign(base, { id: o.opId + ':comentario', temaId, tipo: 'comentario', texto: o.campos.texto })); return; }
+  const arr = D0[COLS[o.entidad]];
+  let x = arr.find(y => y.id === o.id);
+  if (!x) {
+    const def = { proyecto: { estado: 'Activo', lb: '' }, plan: { usaAreas: false, activo: true }, planEje: { activo: true },
+      tema: { avance: 0, peso: 0, asignado: '', area: '', activo: true, estado: (D0.catalogos.estadosTema.find(e => e.activo) || { estado: 'Pendiente' }).estado },
+      tarea: { usuario: o.user, activo: true, fechaCarga: o.mod } }[o.entidad];
+    x = Object.assign({ id: o.id }, def, o.campos);
+    if (o.entidad === 'tema') { x.baseInicio = x.inicio; x.baseFin = x.fin; }
+    arr.push(x);
+    if (o.entidad === 'tarea') histLocal(D0, Object.assign(base, { id: o.opId + ':alta', temaId, tipo: 'tarea', campo: 'alta', despues: x.estado, texto: x.descripcion }));
+    else histLocal(D0, Object.assign(base, { id: o.opId + ':alta', temaId, tipo: 'alta', campo: 'alta', texto: ({ proyecto: 'Alta de proyecto: ', plan: 'Alta de plan: ', planEje: 'Alta de eje en el plan', tema: 'Alta de tema: ' }[o.entidad]) + (x.nombre || '') }));
+    return;
+  }
+  let pr = null;
+  if (o.entidad === 'tema') { const pe = D0.planEjes.find(y => y.id === x.planEjeId); const p = pe && D0.planes.find(y => y.id === pe.planId); pr = p && D0.proyectos.find(y => y.id === p.proyectoId); }
+  let primero = true;
+  Object.keys(o.campos).forEach(k => {
+    if (INMUT.includes(k)) return;
+    const antes = x[k], despues = o.campos[k];
+    if (String(antes) === String(despues)) return;
+    x[k] = despues;
+    if (pr && !pr.lb && k === 'inicio') x.baseInicio = despues;
+    if (pr && !pr.lb && k === 'fin') x.baseFin = despues;
+    histLocal(D0, Object.assign({}, base, { id: o.opId + ':' + k, temaId, tipo: 'cambio', campo: k, antes: String(antes == null ? '' : antes), despues: String(despues), texto: primero ? (o.obs || '') : '' }));
+    primero = false;
+  });
+}
+function encolar(entidad, id, campos, desc, obs) {
+  const o = { opId: uid('op'), entidad, id, campos, mod: new Date().toISOString(), desc, user: me().email };
+  if (obs) o.obs = obs;
+  applyOp(S.data, o);
+  queue.push(o);
+  persist(); render(); updSync();
+  if (S.open && S.open.tipo === 'tema') openTema(S.open.id, true);
+  scheduleFlush(300);
+  return o;
+}
+function scheduleFlush(ms) { clearTimeout(SY.timer); SY.timer = setTimeout(flush, ms); }
+
+async function flush() {
+  const ses = getSession();
+  if (SY.flushing || !queue.length || !ses) { updSync(); return; }
+  SY.flushing = true; SY.inflight = queue.length; updSync();
+  const ops = queue.slice(0, SY.inflight).map(o => ({ opId: o.opId, entidad: o.entidad, id: o.id, campos: o.campos, mod: o.mod, obs: o.obs }));
+  let ok = false, rechazos = 0;
+  try {
+    const r = await http('POST', { action: 'batch', email: ses.email, token: ses.token, ops });
+    if (esRevocada(r)) { SY.flushing = false; SY.inflight = 0; revocar(); return; }
+    if (!r.ok) throw netError(r.error || 'Error del servidor');
+    const enviados = queue.splice(0, ops.length);
+    (r.resultados || []).forEach(x => {
+      if (x.ok) return;
+      const o = enviados.find(e => e.opId === x.opId);
+      syncErrors.unshift({ t: new Date().toISOString(), desc: o ? o.desc : x.opId, error: x.error || 'Rechazado' });
+      rechazos++;
+    });
+    syncErrors = syncErrors.slice(0, 30);
+    SY.fallas = 0; SY.lastError = ''; SY.flushSeq++; lastSync = new Date().toISOString(); ok = true;
+  } catch (e) {
+    SY.fallas++; SY.lastError = e.message || 'Sin conexión';
+  } finally { SY.flushing = false; SY.inflight = 0; persist(); updSync(); }
+  if (ok) {
+    if (rechazos) toast(rechazos + ' cambio(s) rechazado(s) por el servidor. Tocá el indicador de sincronización para ver el detalle.', 'error');
+    if (queue.length) scheduleFlush(500); else pull();
+  } else scheduleFlush(RETRY_MS[Math.min(SY.fallas - 1, RETRY_MS.length - 1)]);
+}
+
+async function pull(manual) {
+  const ses = getSession();
+  if (!ses || SY.pulling) return false;
+  SY.pulling = true; updSync();
+  const seq = SY.flushSeq;
+  let ok = false;
+  try {
+    const r = await http('GET', { action: 'sync', email: ses.email, token: ses.token });
+    if (esRevocada(r)) { SY.pulling = false; revocar(); return false; }
+    if (!r.ok) throw netError(r.error || 'Error del servidor');
+    const D0 = { me: r.me, usuarios: r.usuarios || [], catalogos: r.catalogos || vacio().catalogos, proyectos: r.proyectos || [], planes: r.planes || [], planEjes: r.planEjes || [], temas: r.temas || [], tareas: r.tareas || [], historial: r.historial || [] };
+    queue.forEach(o => applyOp(D0, o));                 // lo pendiente del dispositivo manda sobre lo del Sheet
+    S.data = D0; lastSync = new Date().toISOString(); SY.lastError = ''; SY.fallas = 0;
+    persist(); ok = true;
+    if (appVisible()) { renderSafe(); updMe(); }
+  } catch (e) {
+    SY.lastError = e.message || 'Sin conexión';
+    if (manual) toast('No se pudo actualizar: ' + SY.lastError, 'error');
+  } finally { SY.pulling = false; updSync(); }
+  if (ok && seq !== SY.flushSeq) setTimeout(() => pull(), 400);
+  return ok;
+}
+
+/* ---------------- Indicador (4 estados) + panel ---------------- */
+function syncEstado() {
+  const n = queue.length;
+  if (navigator.onLine === false) return { cls: 'off', txt: 'Sin red' + (n ? ' · ' + n : ''), largo: 'Sin red: se trabaja con la copia del dispositivo' };
+  if (SY.flushing) return { cls: 'saving', txt: 'Enviando ' + SY.inflight, largo: 'Subiendo cambios al Sheet' };
+  if (n) return { cls: 'pending', txt: n + ' pendiente' + (n > 1 ? 's' : ''), largo: 'Hay cambios sin subir (se reintenta solo)' };
+  if (SY.pulling) return { cls: 'saving', txt: 'Actualizando…', largo: 'Leyendo los datos del Sheet' };
+  if (SY.lastError) return { cls: 'pending', txt: 'Sin servidor', largo: 'No se pudo conectar con el servidor (' + SY.lastError + ')' };
+  if (syncErrors.length) return { cls: 'pending', txt: 'Revisar', largo: 'Sincronizado, con cambios rechazados para revisar' };
+  return { cls: 'ok', txt: lastSync ? '✓ ' + hhmm(lastSync) : '✓', largo: 'Todo sincronizado' };
+}
+function updSync() {
+  const el = $('#sync'); if (!el) return;
+  const e = syncEstado();
+  el.className = 'sync ' + e.cls;
+  $('#syncTxt').textContent = e.txt;
+  el.title = e.largo + ' — tocá para ver el detalle';
+  if (S.panelSync) { const p = $('#panelSyncBody'); if (p) p.innerHTML = panelSyncBody(); }
+}
+function panelSyncBody() {
+  const e = syncEstado();
+  let h = '<div class="card" style="margin-bottom:12px">' +
+    '<div class="kv"><span>Estado</span><b><span class="dotg2 ' + e.cls + '"></span>' + esc(e.largo) + '</b></div>' +
+    '<div class="kv"><span>Pendientes</span><b>' + queue.length + '</b></div>' +
+    '<div class="kv"><span>Última sincronización</span><b>' + (lastSync ? fechaHora(lastSync) : '—') + '</b></div>' +
+    '<div class="kv"><span>Conexión</span><b>' + (navigator.onLine === false ? 'sin red' : 'con red') + '</b></div>' +
+    (SY.lastError ? '<div class="kv"><span>Último error</span><b class="dv-bad">' + esc(SY.lastError) + '</b></div>' : '') + '</div>';
+  if (queue.length) {
+    h += '<div class="sec">Pendientes de subir</div><div class="card" style="margin-bottom:12px">' +
+      queue.slice(0, 50).map(o => '<div class="kv"><span>' + esc(o.desc || o.entidad) + '</span><b class="small muted">' + hhmm(o.mod) + '</b></div>').join('') +
+      (queue.length > 50 ? '<div class="kv"><span>… y ' + (queue.length - 50) + ' más</span></div>' : '') + '</div>';
+  }
+  if (syncErrors.length) {
+    h += '<div class="row" style="justify-content:space-between;margin:14px 2px 6px"><span class="sec" style="margin:0">Rechazados por el servidor</span><button class="btn sm" data-act="syncClear">Descartar</button></div>' +
+      '<div class="card" style="margin-bottom:12px">' + syncErrors.map(x => '<div class="kv col"><span>' + esc(x.desc) + ' · ' + fechaHora(x.t) + '</span><b class="dv-bad small">' + esc(x.error) + '</b></div>').join('') + '</div>';
+  }
+  return h;
+}
+function abrirPanelSync() {
+  openModal('<h2>Sincronización</h2><div id="panelSyncBody">' + panelSyncBody() + '</div>' +
+    '<p class="small muted">Los cambios se guardan primero en este dispositivo y se suben solos. Si no hay red, se suben cuando vuelve.</p>' +
+    '<div class="acts"><button class="btn" data-act="closeModal">Cerrar</button><button class="btn primary" data-act="syncNow">' + ic('sync') + 'Sincronizar ahora</button></div>');
+  S.panelSync = true;
+}
+async function syncNow(btn) { setBusy(btn, true); SY.fallas = 0; clearTimeout(SY.timer); await flush(); await pull(true); setBusy(btn, false); }
+
+function limpiarLocal() {
+  ['session', 'data', 'queue', 'syncErrors', 'lastSync'].forEach(k => store.del(k));
+  queue = []; syncErrors = []; lastSync = null; S.data = vacio();
+}
+function revocar() { limpiarLocal(); closeModal(); showLogin('La sesión de este dispositivo fue cerrada desde el Sheet. Ingresá de nuevo.'); }
+
+window.addEventListener('online', () => { SY.fallas = 0; updSync(); flush(); pull(); });
+window.addEventListener('offline', updSync);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && getSession() && appVisible()) { flush(); pull(); checkVersion(); } });
+setInterval(() => { if (queue.length && !SY.flushing && getSession()) flush(); updSync(); }, 30000);
+setInterval(() => { if (!document.hidden && getSession() && appVisible() && !queue.length) pull(); }, 120000);
+
+/* =====================================================================
+   Aviso de versión nueva (lee version.json del sitio)
+   ===================================================================== */
+const verMayor = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+async function checkVersion() {
+  if (location.protocol === 'file:') return;
+  try {
+    const r = await fetch(CONFIG.VERSION_URL + '?_=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return;
+    const j = await r.json();
+    if (j && j.version && verMayor(j.version, CONFIG.APP_VERSION)) $('#updBar').classList.remove('hidden');
+  } catch (e) {}
+}
+async function actualizarVersion(btn) {
+  setBusy(btn, true);
+  try { await flush(); } catch (e) {}
+  try { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg) await reg.update(); } catch (e) {}
+  location.reload();
+}
+setInterval(checkVersion, CONFIG.VERSION_CHECK_MS);
+
+/* =====================================================================
+   Login (pwa_pin + token de MiPlan). Sesión sin vencimiento, revocable desde el Sheet.
+   ===================================================================== */
+const MOTIVOS = {
+  no_encontrado: 'Ese mail no está habilitado.', inactivo: 'El usuario está desactivado.',
+  bloqueado: 'Usuario bloqueado. Hay que desbloquearlo en la solapa usuarios_pin.', bloqueado_ahora: 'Demasiados intentos: el usuario quedó bloqueado.',
+  error_envio_mail: 'No se pudo enviar el mail. Probá en un rato.', pin_vencido: 'El código venció. Pedí uno nuevo.', sin_pin_generado: 'Primero pedí un código.'
+};
+function motivoTxt(r) {
+  if (r.motivo === 'cooldown') return 'Esperá ' + r.restanteSegundos + ' s para pedir otro código.';
+  if (r.motivo === 'pin_incorrecto') return 'Código incorrecto. Te quedan ' + r.restantes + ' intento(s).';
+  return MOTIVOS[r.motivo] || r.error || 'No se pudo completar.';
+}
+function dispositivoTxt() {
+  const ua = navigator.userAgent || '';
+  const os = /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iPhone/iPad' : /Windows/.test(ua) ? 'Windows' : /Mac/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'Otro';
+  const br = /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'Navegador';
+  return os + ' · ' + br;
+}
+function showScreen(html) { $('#app').classList.add('hidden'); const s = $('#screen'); s.classList.remove('hidden'); s.innerHTML = html; }
+const appVisible = () => !$('#app').classList.contains('hidden');
+function logoBlock() { return '<div class="logo">' + ICONS.logo + '<div class="n">' + esc(CONFIG.APP_NAME) + '</div><div class="muted small">Seguimiento de planes anuales</div></div>'; }
+
+function showLogin(msg, email) {
+  showScreen('<div class="card login">' + logoBlock() +
+    '<form id="fEmail"><div class="field"><label for="lEmail">Tu mail</label><input class="input" id="lEmail" type="email" autocomplete="email" required value="' + esc(email || store.get('lastEmail', '')) + '"></div>' +
+    '<button class="btn primary block big" id="bEmail">Enviar código</button><div class="err" id="lErr">' + esc(msg || '') + '</div></form></div>');
+  $('#fEmail').addEventListener('submit', async e => {
+    e.preventDefault();
+    const em = $('#lEmail').value.trim().toLowerCase(), b = $('#bEmail');
+    setBusy(b, true); $('#lErr').textContent = '';
+    try {
+      const r = await http('GET', { action: 'solicitarPIN', email: em });
+      if (r.ok || r.motivo === 'cooldown') { store.set('lastEmail', em); showPin(em, r.ok ? '' : motivoTxt(r)); return; }
+      $('#lErr').textContent = motivoTxt(r);
+    } catch (err) { $('#lErr').textContent = 'No se pudo conectar (' + err.message + '). Probá de nuevo.'; }
+    setBusy(b, false);
+  });
+}
+function showPin(email, msg) {
+  showScreen('<div class="card login">' + logoBlock() +
+    '<p class="center small muted">Te mandamos un código de 6 dígitos a<br><b>' + esc(email) + '</b></p>' +
+    '<form id="fPin"><div class="field"><input class="input pin-input" id="lPin" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\\d{6}" required aria-label="Código"></div>' +
+    '<button class="btn primary block big" id="bPin">Ingresar</button><div class="err" id="lErr">' + esc(msg || '') + '</div></form>' +
+    '<div class="row" style="justify-content:space-between;margin-top:10px"><button class="btn sm" id="bOtro">Cambiar mail</button><button class="btn sm" id="bReenv">Reenviar código</button></div></div>');
+  $('#lPin').focus();
+  $('#bOtro').onclick = () => showLogin('', email);
+  $('#bReenv').onclick = async () => {
+    try { const r = await http('GET', { action: 'solicitarPIN', email }); $('#lErr').textContent = r.ok ? 'Código reenviado.' : motivoTxt(r); }
+    catch (e) { $('#lErr').textContent = 'No se pudo conectar. Probá de nuevo.'; }
+  };
+  $('#fPin').addEventListener('submit', async e => {
+    e.preventDefault();
+    const b = $('#bPin'); setBusy(b, true); $('#lErr').textContent = '';
+    try {
+      const r = await http('POST', { action: 'validarPIN', email, pin: $('#lPin').value.trim(), dispositivo: dispositivoTxt() });
+      if (r.ok) {
+        if (store.get('owner', '') !== email) limpiarLocal();      // otra cuenta en este dispositivo → copia local limpia
+        store.set('owner', email);
+        store.set('session', { email, token: r.token });
+        await boot();
+        return;
+      }
+      if (r.motivo === 'bloqueado_ahora') { showLogin(motivoTxt(r), email); return; }
+      $('#lErr').textContent = motivoTxt(r);
+    } catch (err) { $('#lErr').textContent = 'No se pudo conectar (' + err.message + '). Probá de nuevo.'; }
+    setBusy(b, false);
+  });
+}
+function showSplash(txt) { showScreen('<div class="center"><div class="spinner"></div><div class="muted">' + esc(txt) + '</div></div>'); }
+function showOffline() {
+  showScreen('<div class="card login center">' + logoBlock() + '<p>No se pudo conectar con el servidor y este dispositivo todavía no tiene datos guardados.</p>' +
+    '<p class="muted small">Tu sesión sigue guardada. Revisá internet y reintentá.</p><button class="btn primary block big" id="bRetry">Reintentar</button></div>');
+  $('#bRetry').onclick = boot;
+}
+function logout() { limpiarLocal(); closeModal(); showLogin('Sesión cerrada. Los datos de este dispositivo se borraron (en el Sheet siguen todos).'); }
+function updMe() { const b = $('#btnMe'); if (b) b.textContent = iniciales(me().email) || '?'; }
+function mostrarApp() {
+  $('#screen').classList.add('hidden');
+  $('#app').classList.remove('hidden');
+  if (rol() === 'visita' && S.view === 'mis') S.view = 'plan';
+  updMe(); render(); updSync();
+}
+async function boot() {
+  applyTheme();
+  const ses = getSession();
+  if (!ses || !ses.token) { showLogin(); return; }
+  if (store.get('data', null)) { mostrarApp(); flush(); pull(); checkVersion(); return; }
+  showSplash('Cargando datos…');
+  const ok = await pull();
+  if (!getSession()) return;
+  if (ok) { mostrarApp(); flush(); checkVersion(); } else showOffline();
+}
+function abrirCuenta() {
+  const m = me();
+  openModal('<h2>Mi cuenta</h2><div class="card" style="margin:12px 0">' +
+    '<div class="kv"><span>Nombre</span><b>' + esc(m.nombre) + '</b></div><div class="kv"><span>Mail</span><b>' + esc(m.email) + '</b></div>' +
+    '<div class="kv"><span>Rol</span><b>' + esc({ admin: 'Administrador', edicion: 'Edición', visita: 'Visita' }[m.rol] || m.rol) + '</b></div>' +
+    '<div class="kv"><span>Versión</span><b>v' + CONFIG.APP_VERSION + '</b></div></div>' +
+    '<p class="small muted">Los usuarios y roles se administran desde el Sheet (menú ' + esc(CONFIG.APP_NAME) + ' Admin).</p>' +
+    '<div class="acts"><button class="btn danger" data-act="logout">Cerrar sesión</button><button class="btn" data-act="closeModal">Cerrar</button></div>');
+}
+
+/* =====================================================================
+   Navegación
+   ===================================================================== */
+const VIEWS = [{ id: 'mis', label: 'Mis temas', ic: 'mis' }, { id: 'plan', label: 'Plan', ic: 'plan' }];
+function renderNav() {
+  const col = document.body.classList.contains('nav-col');
+  $('#nav').innerHTML = VIEWS.map(v => '<button data-act="nav" data-v="' + v.id + '" title="' + v.label + '" class="' + (S.view === v.id ? 'on' : '') + '">' + ic(v.ic) + '<span>' + v.label + '</span></button>').join('') +
+    '<button class="nav-toggle" data-act="navToggle" title="' + (col ? 'Expandir menú' : 'Colapsar menú') + '">' + ic(col ? 'colR' : 'colL') + '<span>Colapsar</span></button>';
+}
+function toggleNav() { const c = !document.body.classList.contains('nav-col'); document.body.classList.toggle('nav-col', c); store.set('navCol', c); renderNav(); }
+function go(view) { S.view = view; render(); window.scrollTo(0, 0); }
+function render() { renderNav(); $('#main').innerHTML = { mis: viewMis, plan: viewPlan }[S.view](); }
+function renderSafe() {
+  const a = document.activeElement;
+  if (a && a.closest && a.closest('#main') && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return;
+  render();
+}
+
+/* =====================================================================
+   MIS TEMAS
+   ===================================================================== */
+function temaCard(t) {
+  const { pe, p } = temaPadres(t), c = contador(t), e = estTema(t.estado), at = atrasado(t);
+  return '<div class="tk" role="button" tabindex="0" data-act="tema" data-id="' + t.id + '" style="border-left-color:' + (at ? 'var(--bad)' : colorCss(e.color)) + '">' +
+    '<div class="grow"><div class="cd">' + codTema(t) + ' · ' + esc(p.nombre) + ' › ' + esc(eje(pe.ejeId).nombre) + '</div><div class="nm">' + esc(t.nombre) + '</div>' +
+    '<div class="row wrapr" style="margin-top:6px;gap:6px">' + chipEstado(e) + (at && !e.atrasa ? '<span class="chip" style="color:var(--bad)">atrasado</span>' : '') +
+    '<span class="chip">' + c.ter + '/' + c.tot + ' tareas</span><span class="s">vence ' + fmtDM(t.fin) + '</span></div>' +
+    '<div class="bar" style="margin-top:8px"><span style="width:' + (t.avance || 0) + '%"></span></div></div>' +
+    '<div class="side"><div class="pc">' + (t.avance || 0) + '%</div>' + (canTema(t) ? '<button class="btn sm primary" data-act="nuevaTarea" data-id="' + t.id + '">' + ic('plus') + 'Tarea</button>' : '') + '</div></div>';
+}
+function viewMis() {
+  const m = me(), pr = proyectoActual();
+  let h = '<div class="wrap"><h1 class="title">Mis temas</h1><p class="subtitle">' + esc(m.nombre) + (pr ? ' · ' + esc(pr.nombre) : '') + '</p>';
+  if (rol() === 'visita') return h + '<div class="card empty">Con el rol de visita no tenés temas asignados.<br>Podés ver todo el plan y comentar.<br><br><button class="btn primary" data-act="nav" data-v="plan">Ver el plan</button></div></div>';
+  if (!pr) return h + '<div class="card empty">Todavía no hay un proyecto cargado.' + (isAdmin() ? '<br><br><button class="btn primary" data-act="nav" data-v="plan">Ir al plan para crearlo</button>' : '') + '</div></div>';
+  const mios = temasProyecto(pr.id).filter(t => t.asignado === m.email).sort((a, b) => a.fin.localeCompare(b.fin));
+  if (!mios.length) return h + '<div class="card empty">No tenés temas asignados en este proyecto.<br><br><button class="btn" data-act="nav" data-v="plan">Ver el plan completo</button></div></div>';
+  const cerrados = mios.filter(t => estTema(t.estado).cierra), abiertos = mios.filter(t => !estTema(t.estado).cierra);
+  const atr = abiertos.filter(atrasado), resto = abiertos.filter(t => !atrasado(t));
+  h += '<div class="kpis"><div class="card kpi"><div class="v">' + mios.length + '</div><div class="l">temas asignados</div></div><div class="card kpi"><div class="v dv-bad">' + atr.length + '</div><div class="l">atrasados</div></div>' +
+    '<div class="card kpi"><div class="v">' + r0(realDe(mios)) + '%</div><div class="l">avance de mis temas</div></div></div>';
+  [['Atrasados', atr], ['En marcha', resto], ['Cerrados', cerrados]].forEach(([n, L]) => { if (L.length) h += '<div class="sec">' + n + ' (' + L.length + ')</div><div class="list">' + L.map(temaCard).join('') + '</div>'; });
+  return h + '</div>';
+}
+
+/* =====================================================================
+   PLAN (árbol)
+   ===================================================================== */
+function viewPlan() {
+  const pr = proyectoActual();
+  let h = '<div class="wrap">';
+  if (!pr) {
+    return h + '<h1 class="title">Plan</h1><div class="card empty">Todavía no hay un proyecto cargado.' +
+      (isAdmin() ? '<br><br><button class="btn primary" data-act="nuevoProyecto">' + ic('plus') + 'Crear el proyecto del año</button>' : '<br>El administrador lo carga desde la app.') + '</div></div>';
+  }
+  const proys = S.data.proyectos.slice().sort((a, b) => b.anio - a.anio);
+  h += '<div class="row wrapr" style="margin-bottom:6px"><h1 class="title grow">' + esc(pr.nombre) + '</h1>' +
+    (proys.length > 1 ? '<select class="input" data-sel="proyecto" style="max-width:240px">' + proys.map(p => '<option value="' + p.id + '"' + (p.id === pr.id ? ' selected' : '') + '>' + esc(p.anio + ' · ' + p.nombre) + '</option>').join('') + '</select>' : '') +
+    (isAdmin() ? '<button class="mini-btn" data-act="editProyecto" data-id="' + pr.id + '" title="Editar proyecto" aria-label="Editar proyecto">' + ic('edit') + '</button><button class="btn sm" data-act="nuevoProyecto">' + ic('plus') + 'Proyecto</button>' : '') + '</div>';
+  const todos = temasProyecto(pr.id), re = realDe(todos), pl = planDe(todos), dv = re - pl;
+  h += '<p class="subtitle">Avance real <b>' + r0(re) + '%</b> · planificado a hoy <b>' + r0(pl) + '%</b> · desvío <b class="dv-' + semCls(dv) + '">' + dvTxt(dv) + '</b> · ' + todos.length + ' temas</p>';
+  h += '<div class="toolbar"><div class="search grow" style="min-width:200px">' + ic('search') + '<input class="input" data-inp="q" placeholder="Buscar tema o código" value="' + esc(S.q) + '"></div>' +
+    '<button class="btn sm" data-act="expand">Expandir</button><button class="btn sm" data-act="collapse">Plegar</button>' +
+    '<label class="row small muted" style="gap:6px"><input type="checkbox" data-act="verOcultos"' + (S.verOcultos ? ' checked' : '') + '> Ver ocultos</label>' +
+    (isAdmin() ? '<button class="btn sm primary" data-act="nuevoPlan">' + ic('plus') + 'Plan</button>' : '') + '</div>';
+
+  const q = S.q.trim().toLowerCase();
+  const matchT = t => !q || (codTema(t) + ' ' + t.nombre).toLowerCase().includes(q);
+  const ver = x => S.verOcultos || x.activo;
+  const fila = (cls, cells) => '<tr class="' + cls + '">' + cells + '</tr>';
+  const desvioCells = L => { const a = realDe(L), p = planDe(L), d = a - p; return '<td><span class="bar mini"><span style="width:' + a + '%"></span></span>' + r0(a) + '%</td><td class="r dv-' + semCls(d) + '">' + (L.length ? dvTxt(d) : '—') + '</td>'; };
+  const tog = id => '<button class="tog" data-act="tog" data-id="' + id + '" aria-label="Plegar o expandir">' + ic(S.col.has(id) && !q ? 'chev' : 'down') + '</button>';
+  let rows = '';
+  planesDe(pr.id).filter(ver).forEach(p => {
+    const pes = ejesDe(p.id).filter(ver);
+    const temasP = pes.flatMap(pe => temasDe(pe.id).filter(t => t.activo && pe.activo && p.activo));
+    if (q && !pes.some(pe => temasDe(pe.id).filter(ver).some(matchT))) return;
+    rows += fila('l1' + (p.activo ? '' : ' oc'), '<td>' + tog(p.id) + codPlan(p) + '</td><td class="n">' + esc(p.nombre) + (p.usaAreas ? ' <span class="chip">usa áreas</span>' : '') + (p.activo ? '' : ' <span class="chip off">oculto</span>') + '</td>' +
+      '<td class="hm"></td><td class="hm"></td><td class="hm"></td><td class="hm"></td>' + desvioCells(temasP) +
+      '<td class="acts-cell">' + (isAdmin() ? '<button class="mini-btn" data-act="editPlan" data-id="' + p.id + '" title="Editar plan" aria-label="Editar plan">' + ic('edit') + '</button><button class="mini-btn" data-act="nuevoEje" data-id="' + p.id + '" title="Agregar eje" aria-label="Agregar eje">' + ic('plus') + '</button>' : '') + '</td>');
+    if (S.col.has(p.id) && !q) return;
+    if (!pes.length) rows += fila('', '<td></td><td class="n muted" colspan="8">Este plan todavía no tiene ejes.' + (isAdmin() ? ' Usá el + del plan para agregar uno.' : '') + '</td>');
+    pes.forEach(pe => {
+      const ts = temasDe(pe.id).filter(ver);
+      if (q && !ts.some(matchT)) return;
+      rows += fila('l2' + (pe.activo ? '' : ' oc'), '<td>' + tog(pe.id) + codEje(pe) + '</td><td class="n">' + esc(eje(pe.ejeId).nombre) + (pe.activo ? '' : ' <span class="chip off">oculto</span>') + '</td>' +
+        '<td class="hm"></td><td class="hm"></td><td class="hm"></td><td class="hm"></td>' + desvioCells(ts.filter(t => t.activo && pe.activo && p.activo)) +
+        '<td class="acts-cell">' + (isAdmin() ? '<button class="mini-btn" data-act="editEje" data-id="' + pe.id + '" title="Editar eje" aria-label="Editar eje">' + ic('edit') + '</button><button class="mini-btn" data-act="nuevoTema" data-id="' + pe.id + '" title="Agregar tema" aria-label="Agregar tema">' + ic('plus') + '</button>' : '') + '</td>');
+      if (S.col.has(pe.id) && !q) return;
+      if (!ts.length) rows += fila('', '<td></td><td class="n muted" colspan="8">Sin temas.' + (isAdmin() ? ' Usá el + del eje para agregar uno.' : '') + '</td>');
+      ts.filter(matchT).forEach(t => {
+        const c = contador(t), a = t.avance || 0, d = a - planT(t, HOY()), ar = area(t.area);
+        rows += '<tr class="l3' + (t.activo ? '' : ' oc') + '" data-act="tema" data-id="' + t.id + '"><td>&nbsp;&nbsp;&nbsp;&nbsp;' + codTema(t) + '</td><td class="n">' + esc(t.nombre) + ' ' + chipEstado(estTema(t.estado)) +
+          (ar ? ' <span class="chip acc">' + esc(ar.nombre) + '</span>' : '') + (t.activo ? '' : ' <span class="chip off">oculto</span>') + '</td>' +
+          '<td class="hm">' + avatar(t.asignado) + '</td><td class="hm">' + fmtDM(t.inicio) + '</td><td class="hm">' + fmtDM(t.fin) + '</td><td class="hm">' + c.ter + '/' + c.tot + '</td>' +
+          '<td><span class="bar mini"><span style="width:' + a + '%"></span></span>' + a + '%</td><td class="r dv-' + semCls(d) + '">' + dvTxt(d) + '</td><td></td></tr>';
+      });
+    });
+  });
+  if (!rows) rows = '<tr><td colspan="9" class="empty">' + (q ? 'Sin resultados.' : 'Este proyecto todavía no tiene planes.' + (isAdmin() ? ' Usá "+ Plan" para crear el primero.' : '')) + '</td></tr>';
+  h += '<div class="tbl-wrap"><table class="tree"><thead><tr><th>Código</th><th>Nombre</th><th class="hm">Asignado</th><th class="hm">Inicio</th><th class="hm">Fin</th><th class="hm">Tareas</th><th>Avance</th><th class="r">Desvío</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  return h + '</div>';
+}
+
+/* =====================================================================
+   Formularios del administrador (estructura)
+   ===================================================================== */
+function formBase(titulo, cuerpo, idForm, extraBtns) {
+  return '<h2>' + esc(titulo) + '</h2><form id="' + idForm + '" style="margin-top:12px">' + cuerpo + '<div class="err" id="fErr"></div><div class="acts">' + (extraBtns || '') +
+    '<button type="button" class="btn" data-act="closeModal">Cancelar</button><button class="btn primary">Guardar</button></div></form>';
+}
+function onSubmit(idForm, fn) { $('#' + idForm).addEventListener('submit', e => { e.preventDefault(); const err = fn(); if (err) $('#fErr').textContent = err; }); }
+const btnOcultar = (ent, id, activo) => '<button type="button" class="btn ' + (activo ? 'danger' : '') + '" data-act="ocultar" data-ent="' + ent + '" data-id="' + id + '" data-v="' + (activo ? '0' : '1') + '">' + (activo ? 'Ocultar' : 'Mostrar') + '</button>';
+function camposCambiados(obj, nuevo) { const c = {}; Object.keys(nuevo).forEach(k => { if (String(obj[k]) !== String(nuevo[k])) c[k] = nuevo[k]; }); return c; }
+
+function formProyecto(id) {
+  const p = id ? proyecto(id) : null;
+  const anio = p ? p.anio : new Date().getFullYear() + (new Date().getMonth() >= 9 ? 1 : 0);
+  openModal(formBase(p ? 'Editar proyecto' : 'Nuevo proyecto',
+    '<div class="f2"><div class="field"><label for="pA">Año</label><input class="input" id="pA" type="number" min="2000" max="2100" value="' + anio + '" required></div>' +
+    '<div class="field" style="grid-column:span 2"><label for="pN">Nombre</label><input class="input" id="pN" required maxlength="300" value="' + esc(p ? p.nombre : 'Proyecto ' + anio) + '"></div></div>', 'fProy'));
+  onSubmit('fProy', () => {
+    const anioV = Number($('#pA').value), nombre = $('#pN').value.trim();
+    if (!(anioV >= 2000 && anioV <= 2100)) return 'Año inválido.';
+    if (!nombre) return 'Poné un nombre.';
+    if (p) { const c = camposCambiados(p, { anio: anioV, nombre }); closeModal(); if (Object.keys(c).length) encolar('proyecto', p.id, c, 'Edición proyecto: ' + nombre); return; }
+    const nid = uid('P'); S.proyectoId = nid; store.set('proyecto', nid);
+    closeModal(); encolar('proyecto', nid, { anio: anioV, nombre }, 'Alta proyecto: ' + nombre); toast('Proyecto creado');
+  });
+}
+function formPlan(id) {
+  const p = id ? plan(id) : null, pr = proyectoActual();
+  openModal(formBase(p ? 'Editar plan ' + p.num : 'Nuevo plan',
+    '<div class="field"><label for="plN">Nombre del plan</label><input class="input" id="plN" required maxlength="300" value="' + esc(p ? p.nombre : '') + '"></div>' +
+    '<label class="row" style="gap:8px;margin-bottom:8px"><input type="checkbox" id="plA"' + (p && p.usaAreas ? ' checked' : '') + '> Usa áreas (los temas de este plan llevan una etiqueta de Área)</label>', 'fPlan', p ? btnOcultar('plan', p.id, p.activo) : ''));
+  $('#plN').focus();
+  onSubmit('fPlan', () => {
+    const nombre = $('#plN').value.trim(), usaAreas = $('#plA').checked;
+    if (!nombre) return 'Poné un nombre.';
+    if (p) { const c = camposCambiados(p, { nombre, usaAreas }); closeModal(); if (Object.keys(c).length) encolar('plan', p.id, c, 'Edición plan: ' + nombre); return; }
+    closeModal(); encolar('plan', uid('PL'), { proyectoId: pr.id, num: nextNum(planesDe(pr.id)), nombre, usaAreas }, 'Alta plan: ' + nombre); toast('Plan creado');
+  });
+}
+function formEje(planId, id) {
+  const pe = id ? planEje(id) : null, p = plan(pe ? pe.planId : planId);
+  const usados = ejesDe(p.id).filter(x => !pe || x.id !== pe.id).map(x => x.ejeId);
+  const opts = S.data.catalogos.ejes.filter(e => (e.activo || (pe && e.id === pe.ejeId)) && !usados.includes(e.id));
+  if (!opts.length) { openModal('<h2>Agregar eje</h2><div class="notice">No quedan ejes disponibles. Los ejes se cargan en la solapa <b>ejes</b> del Sheet (catálogo) y aparecen después de sincronizar.</div><div class="acts"><button class="btn" data-act="closeModal">Cerrar</button></div>'); return; }
+  openModal(formBase(pe ? 'Editar eje ' + codEje(pe) : 'Agregar eje al plan ' + p.num,
+    '<div class="field"><label for="ejS">Eje (del catálogo)</label><select class="input" id="ejS">' + opts.map(e => '<option value="' + esc(e.id) + '"' + (pe && pe.ejeId === e.id ? ' selected' : '') + '>' + esc(e.nombre) + '</option>').join('') + '</select></div>' +
+    '<p class="small muted">El catálogo de ejes se mantiene en la solapa "ejes" del Sheet.</p>', 'fEje', pe ? btnOcultar('planEje', pe.id, pe.activo) : ''));
+  onSubmit('fEje', () => {
+    const ejeId = $('#ejS').value;
+    if (pe) { closeModal(); if (ejeId !== pe.ejeId) encolar('planEje', pe.id, { ejeId }, 'Cambio de eje ' + codEje(pe)); return; }
+    closeModal(); encolar('planEje', uid('PE'), { planId: p.id, ejeId, num: nextNum(ejesDe(p.id)) }, 'Alta eje: ' + eje(ejeId).nombre); toast('Eje agregado');
+  });
+}
+function formTema(planEjeId, id) {
+  const t = id ? tema(id) : null, pe = planEje(t ? t.planEjeId : planEjeId), p = plan(pe.planId);
+  const asignables = S.data.usuarios.filter(u => u.rol !== 'visita');
+  const areas = S.data.catalogos.areas.filter(a => a.activo || (t && a.id === t.area));
+  const ests = S.data.catalogos.estadosTema.filter(e => e.activo || (t && e.estado === t.estado));
+  const hoy = hoyStr();
+  openModal(formBase(t ? 'Editar tema ' + codTema(t) : 'Nuevo tema en ' + codEje(pe) + ' · ' + eje(pe.ejeId).nombre,
+    '<div class="field"><label for="tN">Nombre del tema</label><input class="input" id="tN" required maxlength="300" value="' + esc(t ? t.nombre : '') + '"></div>' +
+    '<div class="f2"><div class="field"><label for="tI">Inicio</label><input class="input" type="date" id="tI" required value="' + esc(t ? t.inicio : hoy) + '"></div>' +
+    '<div class="field"><label for="tF">Fin</label><input class="input" type="date" id="tF" required value="' + esc(t ? t.fin : hoy) + '"></div>' +
+    '<div class="field"><label for="tP">Peso (vacío = duración en días)</label><input class="input" type="number" min="0" step="any" id="tP" value="' + (t && t.peso > 0 ? t.peso : '') + '"></div></div>' +
+    '<div class="f2"><div class="field"><label for="tA">Asignado</label><select class="input" id="tA"><option value="">Sin asignar</option>' + asignables.map(u => '<option value="' + esc(u.email) + '"' + (t && t.asignado === u.email ? ' selected' : '') + '>' + esc(u.nombre) + '</option>').join('') + '</select></div>' +
+    (p.usaAreas ? '<div class="field"><label for="tR">Área (opcional)</label><select class="input" id="tR"><option value="">Sin área</option>' + areas.map(a => '<option value="' + esc(a.id) + '"' + (t && t.area === a.id ? ' selected' : '') + '>' + esc(a.nombre) + '</option>').join('') + '</select></div>' : '') +
+    (t ? '<div class="field"><label for="tE">Estado</label><select class="input" id="tE">' + ests.map(e => '<option' + (t.estado === e.estado ? ' selected' : '') + '>' + esc(e.estado) + '</option>').join('') + '</select></div>' : '') + '</div>' +
+    (t ? '<div class="field"><label for="tV">Avance: <b id="tVo">' + (t.avance || 0) + '%</b></label><input type="range" id="tV" min="0" max="100" step="5" value="' + (t.avance || 0) + '" data-out="tVo"></div>' : '') +
+    (t && t.baseInicio && (t.baseInicio !== t.inicio || t.baseFin !== t.fin) ? '<p class="small muted">Línea base: ' + fmtD(t.baseInicio) + ' – ' + fmtD(t.baseFin) + '</p>' : ''),
+    'fTema', t ? btnOcultar('tema', t.id, t.activo) : ''), true);
+  $('#tN').focus();
+  onSubmit('fTema', () => {
+    const v = { nombre: $('#tN').value.trim(), inicio: $('#tI').value, fin: $('#tF').value, peso: Number($('#tP').value) || 0, asignado: $('#tA').value };
+    if (p.usaAreas) v.area = $('#tR').value;
+    if (t) { v.estado = $('#tE').value; v.avance = Number($('#tV').value); }
+    if (!v.nombre) return 'Poné un nombre.';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v.inicio) || !/^\d{4}-\d{2}-\d{2}$/.test(v.fin)) return 'Completá las fechas.';
+    if (v.fin < v.inicio) return 'La fecha de fin es anterior al inicio.';
+    if (t) { const c = camposCambiados(t, v); closeModal(); if (Object.keys(c).length) encolar('tema', t.id, c, 'Edición tema ' + codTema(t)); openTema(t.id); return; }
+    const nid = uid('T');
+    closeModal(); encolar('tema', nid, Object.assign({ planEjeId: pe.id, num: nextNum(temasDe(pe.id)) }, v), 'Alta tema: ' + v.nombre); toast('Tema creado');
+  });
+}
+
+/* =====================================================================
+   Detalle de tema: tareas, línea de tiempo y comentarios
+   ===================================================================== */
+const CAMPO_TXT = { avance: 'Avance', estado: 'Estado', inicio: 'Inicio', fin: 'Fin', nombre: 'Nombre', asignado: 'Asignado', area: 'Área', peso: 'Peso', activo: 'Visibilidad', descripcion: 'Descripción', fecha: 'Fecha', ejeId: 'Eje', usaAreas: 'Usa áreas', anio: 'Año' };
+function fmtVal(campo, v) {
+  if (v === '' || v == null) return '—';
+  if (campo === 'avance') return v + '%';
+  if (campo === 'inicio' || campo === 'fin' || campo === 'fecha') return fmtD(v);
+  if (campo === 'asignado') return nombreDe(v);
+  if (campo === 'area') return (area(v) || { nombre: v }).nombre;
+  if (campo === 'activo') return String(v) === 'true' ? 'visible' : 'oculto';
+  if (campo === 'peso') return Number(v) > 0 ? v : 'duración';
+  return v;
+}
+function teHtml(e) {
+  const icn = { cambio: 'edit', comentario: 'msg', tarea: 'check', alta: 'plus' }[e.tipo] || 'flag';
+  let x = '';
+  if (e.tipo === 'comentario') x = '<div class="ob">' + esc(e.texto) + '</div>';
+  else if (e.tipo === 'tarea') x = '<div class="x">Registró una tarea ' + chipEstado(estTarea(e.despues)) + '</div><div class="ob">' + esc(e.texto) + '</div>';
+  else if (e.tipo === 'alta') x = '<div class="x">' + esc(e.texto) + '</div>';
+  else {
+    const ta = e.entidad === 'tarea' ? tarea(e.entidadId) : null;
+    x = '<div class="x">' + (ta ? 'Tarea «' + esc(ta.descripcion.slice(0, 60)) + '» · ' : '') + '<b>' + esc(CAMPO_TXT[e.campo] || e.campo) + '</b>: ' + esc(fmtVal(e.campo, e.antes)) + ' → ' + esc(fmtVal(e.campo, e.despues)) + '</div>' +
+      (e.texto ? '<div class="ob' + (/^No aplicado/.test(e.texto) ? ' muted' : '') + '">' + esc(e.texto) + '</div>' : '');
+  }
+  return '<div class="te ' + esc(e.tipo) + '"><div class="ico">' + ic(icn) + '</div><div><div class="h"><b>' + esc(nombreDe(e.usuario)) + '</b> · ' + fechaHora(e.fecha) + (e.pend ? ' · <span class="chip">pendiente de subir</span>' : '') + '</div>' + x + '</div></div>';
+}
+function openTema(id, mantener) {
+  const t = tema(id); if (!t) { closeModal(); return; }
+  const { pe, p } = temaPadres(t);
+  const c = contador(t), e = estTema(t.estado), a = t.avance || 0, plv = planT(t, HOY()), dv = a - plv, ar = area(t.area), ed = canTema(t);
+  const tareas = tareasDe(t.id).filter(x => x.activo || S.verOcultos).sort((x, y) => (y.fecha + y.fechaCarga).localeCompare(x.fecha + x.fechaCarga));
+  const hist = S.data.historial.filter(x => x.temaId === t.id && x.tipo !== 'sin_cambios').sort((x, y) => String(y.fecha).localeCompare(String(x.fecha)));
+  let h = '<div class="row wrapr"><span class="chip acc">' + codTema(t) + '</span>' + chipEstado(e) + (ar ? '<span class="chip acc">' + esc(ar.nombre) + '</span>' : '') + (t.activo ? '' : '<span class="chip off">oculto</span>') +
+    '<span class="grow"></span><button class="btn sm" data-act="closeModal">Cerrar</button></div>';
+  h += '<h2 style="margin-top:8px">' + esc(t.nombre) + '</h2><div class="small muted">' + esc(p.nombre) + ' › ' + esc(eje(pe.ejeId).nombre) + '</div>';
+  h += '<div class="kvg"><div><span>Asignado</span><b>' + esc(nombreDe(t.asignado)) + '</b></div><div><span>Fechas</span><b>' + fmtDM(t.inicio) + ' – ' + fmtD(t.fin) + '</b></div>' +
+    '<div><span>Línea base</span><b>' + fmtDM(t.baseInicio) + ' – ' + fmtD(t.baseFin) + '</b></div><div><span>Real / planificado</span><b>' + a + '% / ' + r0(plv) + '%</b></div>' +
+    '<div><span>Desvío</span><b class="dv-' + semCls(dv) + '">' + dvTxt(dv) + '</b></div><div><span>Tareas</span><b>' + c.ter + '/' + c.tot + ' terminadas</b></div></div>';
+  h += '<div class="bar" style="height:10px;margin-bottom:12px"><span style="width:' + a + '%"></span></div>';
+  h += '<div class="row wrapr">' + (ed && t.activo ? '<button class="btn primary" data-act="nuevaTarea" data-id="' + t.id + '">' + ic('plus') + 'Registrar tarea</button>' : '') +
+    (isAdmin() ? '<button class="btn" data-act="editTema" data-id="' + t.id + '">' + ic('edit') + 'Editar tema</button>' : '') + '</div>';
+  if (!ed) h += '<div class="notice">' + (rol() === 'visita' ? 'Con el rol de visita podés ver todo y comentar.' : 'Este tema está asignado a ' + esc(nombreDe(t.asignado)) + ': podés comentar.') + '</div>';
+  h += '<div class="sec">Tareas (' + tareas.filter(x => x.activo).length + ')</div><div class="card">' + (tareas.length ? tareas.map(x =>
+    '<div class="tarea' + (x.activo ? '' : ' muted') + '"><div class="f">' + fmtDM(x.fecha) + '</div><div><div style="overflow-wrap:anywhere">' + esc(x.descripcion) + '</div><div class="u">' + esc(nombreDe(x.usuario)) + (x.activo ? '' : ' · oculta') + '</div></div>' +
+    '<div class="row" style="gap:6px">' + chipEstado(estTarea(x.estado)) + (ed ? '<button class="mini-btn" data-act="editTarea" data-id="' + x.id + '" title="Editar tarea" aria-label="Editar tarea">' + ic('edit') + '</button>' : '') + '</div></div>').join('')
+    : '<div class="empty small">Todavía no hay tareas registradas.</div>') + '</div>';
+  h += '<div class="sec">Línea de tiempo</div><div class="card pad"><div class="field" style="margin:0"><label for="fCom" class="small">Comentario público (lo ven todos)</label><textarea class="input" id="fCom" rows="2" placeholder="Escribí un comentario"></textarea>' +
+    '<div class="err" id="eCom"></div><div class="acts" style="margin-top:0"><button class="btn sm" data-act="comentar" data-id="' + t.id + '">' + ic('msg') + 'Comentar</button></div></div>' +
+    '<div class="tl" style="margin-top:6px">' + (hist.length ? hist.slice(0, 200).map(teHtml).join('') : '<div class="empty small">Sin actividad todavía.</div>') + '</div></div>';
+  const borrador = mantener && $('#fCom') ? $('#fCom').value : '';
+  const scr = openModal(h, true);
+  if (mantener) { document.querySelector('.modal').scrollTop = scr; if (borrador) $('#fCom').value = borrador; }
+  S.open = { tipo: 'tema', id };
+}
+
+function formTarea(temaId, tareaId) {
+  const x = tareaId ? tarea(tareaId) : null, t = tema(x ? x.temaId : temaId);
+  const ests = S.data.catalogos.estadosTarea.filter(e => e.activo || (x && e.estado === x.estado));
+  const estsT = S.data.catalogos.estadosTema.filter(e => e.activo || e.estado === t.estado);
+  const def = (ests.find(e => e.cuentaTerminada) || ests[0] || { estado: '' }).estado;
+  openModal('<h2>' + (x ? 'Editar tarea' : 'Registrar tarea') + '</h2><div class="small muted">' + codTema(t) + ' · ' + esc(t.nombre) + '</div>' +
+    '<form id="fTarea" style="margin-top:12px"><div class="f2"><div class="field"><label for="taF">Fecha</label><input class="input" type="date" id="taF" required value="' + esc(x ? x.fecha : hoyStr()) + '"></div>' +
+    '<div class="field"><label for="taE">Estado</label><select class="input" id="taE">' + ests.map(e => '<option' + ((x ? x.estado : def) === e.estado ? ' selected' : '') + '>' + esc(e.estado) + '</option>').join('') + '</select></div></div>' +
+    '<div class="field"><label for="taD">Qué se hizo</label><textarea class="input" id="taD" rows="3" maxlength="2000" required placeholder="Visita a la Escuela N°5 con la supervisora">' + esc(x ? x.descripcion : '') + '</textarea></div>' +
+    (!x ? '<div class="card pad" style="margin-bottom:6px"><div class="sec" style="margin-top:0">Actualizar el tema (opcional)</div>' +
+      '<div class="field"><label for="taV">Avance del tema: <b id="taVo">' + (t.avance || 0) + '%</b></label><input type="range" id="taV" min="0" max="100" step="5" value="' + (t.avance || 0) + '" data-out="taVo"></div>' +
+      '<div class="field" style="margin:0"><label for="taT">Estado del tema</label><select class="input" id="taT">' + estsT.map(e => '<option' + (t.estado === e.estado ? ' selected' : '') + '>' + esc(e.estado) + '</option>').join('') + '</select></div></div>' : '') +
+    '<div class="err" id="fErr"></div><div class="acts">' + (x ? btnOcultar('tarea', x.id, x.activo) : '') + '<button type="button" class="btn" data-act="volverTema" data-id="' + t.id + '">Cancelar</button><button class="btn primary">Guardar</button></div></form>');
+  $('#taD').focus();
+  onSubmit('fTarea', () => {
+    const v = { fecha: $('#taF').value, estado: $('#taE').value, descripcion: $('#taD').value.trim() };
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v.fecha)) return 'Completá la fecha.';
+    if (!v.descripcion) return 'Contá qué se hizo.';
+    if (x) { const c = camposCambiados(x, v); S.open = null; if (Object.keys(c).length) encolar('tarea', x.id, c, 'Edición tarea ' + codTema(t)); openTema(t.id); return; }
+    const ct = camposCambiados(t, { avance: Number($('#taV').value), estado: $('#taT').value });   // leer antes de encolar (encolar redibuja)
+    S.open = null;
+    encolar('tarea', uid('TA'), Object.assign({ temaId: t.id }, v), 'Tarea en ' + codTema(t) + ': ' + v.descripcion.slice(0, 40));
+    if (Object.keys(ct).length) encolar('tema', t.id, ct, 'Avance de ' + codTema(t));
+    toast('Tarea registrada' + (Object.keys(ct).length ? ' y tema actualizado' : ''));
+    openTema(t.id);
+  });
+}
+
+/* =====================================================================
+   Eventos (delegación)
+   ===================================================================== */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const act = b.dataset.act, id = b.dataset.id;
+  switch (act) {
+    case 'nav': closeModal(); go(b.dataset.v); break;
+    case 'navToggle': toggleNav(); break;
+    case 'closeModal': closeModal(); break;
+    case 'logout': if (!queue.length || confirm('Hay ' + queue.length + ' cambio(s) sin subir que se perderían. ¿Cerrar sesión igual?')) logout(); break;
+    case 'syncNow': syncNow(b); break;
+    case 'syncClear': syncErrors = []; persist(); updSync(); break;
+    case 'tog': S.col.has(id) ? S.col.delete(id) : S.col.add(id); render(); break;
+    case 'expand': S.col.clear(); render(); break;
+    case 'collapse': { const pr = proyectoActual(); if (pr) planesDe(pr.id).forEach(p => S.col.add(p.id)); render(); break; }
+    case 'verOcultos': S.verOcultos = b.checked; render(); break;
+    case 'tema': openTema(id); break;
+    case 'nuevoProyecto': formProyecto(null); break;
+    case 'editProyecto': formProyecto(id); break;
+    case 'nuevoPlan': formPlan(null); break;
+    case 'editPlan': formPlan(id); break;
+    case 'nuevoEje': formEje(id, null); break;
+    case 'editEje': formEje(null, id); break;
+    case 'nuevoTema': formTema(id, null); break;
+    case 'editTema': formTema(null, id); break;
+    case 'nuevaTarea': formTarea(id, null); break;
+    case 'editTarea': formTarea(null, id); break;
+    case 'volverTema': openTema(id); break;
+    case 'ocultar': {
+      const ent = b.dataset.ent, mostrar = b.dataset.v === '1';
+      if (!mostrar && !confirm('¿Ocultar? No se borra nada: deja de verse y se puede volver a mostrar con "Ver ocultos".')) break;
+      const nom = { plan: 'plan', planEje: 'eje', tema: 'tema', tarea: 'tarea' }[ent];
+      const temaVolver = ent === 'tarea' ? (tarea(id) || {}).temaId : null;
+      closeModal(); encolar(ent, id, { activo: mostrar }, (mostrar ? 'Mostrar ' : 'Ocultar ') + nom);
+      toast(mostrar ? 'Visible de nuevo' : 'Oculto. Activá "Ver ocultos" para verlo.');
+      if (temaVolver) openTema(temaVolver);
+      break;
+    }
+    case 'comentar': {
+      const v = $('#fCom').value.trim();
+      if (!v) { $('#eCom').textContent = 'Escribí algo antes de comentar.'; break; }
+      $('#fCom').value = '';
+      encolar('comentario', uid('C'), { temaId: id, texto: v }, 'Comentario en ' + codTema(tema(id)));
+      toast('Comentario publicado');
+      break;
+    }
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('#modalBg')) closeModal();
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('tk')) { e.preventDefault(); e.target.click(); }
+});
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.dataset.inp === 'q') { S.q = el.value; const pos = el.selectionStart; render(); const n = document.querySelector('[data-inp="q"]'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }
+  else if (el.dataset.out) { const o = document.getElementById(el.dataset.out); if (o) o.textContent = el.value + '%'; }
+  else if (el.id === 'fCom') { const er = $('#eCom'); if (er) er.textContent = ''; }
+});
+document.addEventListener('change', e => {
+  if (e.target.dataset.sel === 'proyecto') { S.proyectoId = e.target.value; store.set('proyecto', S.proyectoId); S.col.clear(); render(); }
+});
+
+/* =====================================================================
+   PWA: instalación estándar + service worker
+   ===================================================================== */
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; $('#btnInstall').classList.remove('hidden'); });
+window.addEventListener('appinstalled', () => { $('#btnInstall').classList.add('hidden'); deferredPrompt = null; });
+$('#btnInstall').addEventListener('click', async () => { if (!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; $('#btnInstall').classList.add('hidden'); });
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+
+/* =====================================================================
+   Inicio
+   ===================================================================== */
+(function init() {
+  document.title = CONFIG.APP_NAME;
+  $('#brandIcon').innerHTML = ICONS.logo;
+  $('#brandName').textContent = CONFIG.APP_NAME;
+  $('#brandVer').textContent = 'v' + CONFIG.APP_VERSION;
+  if (store.get('navCol', false)) document.body.classList.add('nav-col');
+  $('#btnTheme').onclick = toggleTheme;
+  $('#btnMe').onclick = abrirCuenta;
+  $('#sync').onclick = abrirPanelSync;
+  $('#btnUpd').onclick = () => actualizarVersion($('#btnUpd'));
+  boot();
+})();
+</script>
+</body>
+</html>
