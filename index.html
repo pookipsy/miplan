@@ -6,7 +6,7 @@
 <title>MiPlan</title>
 <meta name="description" content="MiPlan — seguimiento de planes anuales">
 <meta name="theme-color" content="#26262a">
-<!-- MiPlan v1.1.1 -->
+<!-- MiPlan v1.1.2 -->
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -201,6 +201,10 @@ a.mini-btn{text-decoration:none}
 .modal-in::-webkit-scrollbar-track{background:transparent;margin:16px 0}
 .modal-in::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px;border:2px solid var(--bg)}
 @media (min-width:700px){.modal{border-radius:20px}}
+/* v1.1.2: fila de arriba fija (detalle del Tema) y botones fijos abajo (formularios) mientras se hace scroll */
+.mhead{position:sticky;top:-18px;z-index:3;background:var(--bg);margin:-18px -18px 0;padding:18px 18px 10px;border-bottom:1px solid transparent}
+.mhead.stuck{border-bottom-color:var(--border);box-shadow:0 6px 10px -8px rgba(0,0,0,.25)}
+.modal-in>.acts,.modal-in>form>.acts{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));z-index:3;background:var(--bg);margin:14px -18px calc(-18px - env(safe-area-inset-bottom));padding:12px 18px calc(18px + env(safe-area-inset-bottom));border-top:1px solid var(--border)}
 .modal.wide{max-width:860px}
 .modal h2{font-family:var(--display);font-weight:400;font-size:1.7rem;letter-spacing:.03em;margin:0 0 4px;line-height:1.1}
 .modal .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
@@ -272,8 +276,10 @@ a.mini-btn{text-decoration:none}
 <script>
 'use strict';
 /* =====================================================================
-   MiPlan — PWA de seguimiento de planes anuales · v1.1.1 · 09-dic-2026
-   Backend: MiPlan_v1.1.1.gs (GAS Web App). Base: Tilde v1.1.0 (local-first).
+   MiPlan — PWA de seguimiento de planes anuales · v1.1.2 · 09-dic-2026
+   Backend: MiPlan_v1.1.2.gs (GAS Web App). Base: Tilde v1.1.0 (local-first).
+   v1.1.2: en los diálogos largos la fila de arriba (chips + Cerrar) queda fija, y en los formularios los botones
+           Cancelar/Guardar quedan fijos abajo: no hay que volver a subir para cerrar.
    v1.1.1: diálogos con scroll interior (esquinas redondeadas intactas); ya no se cierran con un clic afuera
            ni con Esc (solo con Cerrar/Cancelar); un estado de tarea que cuenta como terminada cuenta siempre en el total.
    v1.1.0: códigos ocultos por defecto (Mi cuenta › Mostrar códigos), sangría e íconos por nivel,
@@ -284,7 +290,7 @@ a.mini-btn{text-decoration:none}
    ===================================================================== */
 const CONFIG = {
   APP_NAME: 'MiPlan',                // parametrizable
-  APP_VERSION: '1.1.1',
+  APP_VERSION: '1.1.2',
   MAX_ADJUNTO_MB: 10,
   GAS_URL: 'https://script.google.com/macros/s/AKfycbym3WtpGwqZnN5bXdj7rpTfsKm_XRKBJDRLa-QfIMuWBvFMuHf9Jv8sOYH5EQR7WVFR/exec',
   LS: 'miplan_',
@@ -346,6 +352,8 @@ function openModal(html, wide) {
   const prev = document.querySelector('.modal-in'); const scr = prev ? prev.scrollTop : 0;
   // v1.1.1: un clic en el fondo NO cierra (se perdía lo cargado). Se cierra con Cerrar/Cancelar.
   $('#modalRoot').innerHTML = '<div class="modal-bg" id="modalBg"><div class="modal' + (wide ? ' wide' : '') + '" role="dialog" aria-modal="true"><div class="modal-in">' + html + '</div></div></div>';
+  const mi = document.querySelector('.modal-in'), mh = mi.querySelector('.mhead');
+  if (mh) mi.addEventListener('scroll', () => mh.classList.toggle('stuck', mi.scrollTop > 4), { passive: true });
   return scr;
 }
 function closeModal() { $('#modalRoot').innerHTML = ''; S.open = null; S.panelSync = false; }
@@ -1015,7 +1023,7 @@ function openTema(id, mantener) {
   const adjs = adjuntosDe(t.id).filter(x => x.activo || S.verOcultos).sort((x, y) => String(y.fecha).localeCompare(String(x.fecha)));
   const hist = S.data.historial.filter(x => x.temaId === t.id && x.tipo !== 'sin_cambios').sort((x, y) => String(y.fecha).localeCompare(String(x.fecha)));
   const ests = S.data.catalogos.estadosTema.filter(x => x.activo || x.estado === t.estado);
-  let h = '<div class="row wrapr">' + (S.verCod ? '<span class="chip acc">' + codTema(t) + '</span>' : '') + chipEstado(e) + (ar ? '<span class="chip acc">' + esc(ar.nombre) + '</span>' : '') + (t.activo ? '' : '<span class="chip off">oculto</span>') +
+  let h = '<div class="row wrapr mhead">' + (S.verCod ? '<span class="chip acc">' + codTema(t) + '</span>' : '') + chipEstado(e) + (ar ? '<span class="chip acc">' + esc(ar.nombre) + '</span>' : '') + (t.activo ? '' : '<span class="chip off">oculto</span>') +
     '<span class="grow"></span><button class="btn sm" data-act="closeModal">Cerrar</button></div>';
   h += '<h2 style="margin-top:8px">' + esc(t.nombre) + '</h2><div class="small muted">' + esc(p.nombre) + ' › ' + esc(eje(pe.ejeId).nombre) + '</div>';
   h += '<div class="kvg"><div><span>Asignado</span><b>' + esc(nombreDe(t.asignado)) + '</b></div><div><span>Fechas</span><b>' + fmtDM(t.inicio) + ' – ' + fmtD(t.fin) + '</b></div>' +
@@ -1048,7 +1056,7 @@ function openTema(id, mantener) {
     '<div class="tl" style="margin-top:6px">' + (hist.length ? hist.slice(0, 200).map(teHtml).join('') : '<div class="empty small">Sin actividad todavía.</div>') + '</div></div>';
   const borrador = mantener && $('#fCom') ? $('#fCom').value : '';
   const scr = openModal(h, true);
-  if (mantener) { document.querySelector('.modal-in').scrollTop = scr; if (borrador) $('#fCom').value = borrador; }
+  if (mantener) { const mi = document.querySelector('.modal-in'); mi.scrollTop = scr; mi.dispatchEvent(new Event('scroll')); if (borrador) $('#fCom').value = borrador; }
   S.open = { tipo: 'tema', id };
 }
 
