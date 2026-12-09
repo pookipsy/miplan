@@ -6,7 +6,7 @@
 <title>MiPlan</title>
 <meta name="description" content="MiPlan — seguimiento de planes anuales">
 <meta name="theme-color" content="#26262a">
-<!-- MiPlan v1.1.0 -->
+<!-- MiPlan v1.1.1 -->
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -194,7 +194,12 @@ a.mini-btn{text-decoration:none}
 /* ===================== Modal / toast / pantallas ===================== */
 .modal-bg{position:fixed;inset:0;background:rgba(10,10,12,.55);z-index:60;display:flex;align-items:flex-end;justify-content:center}
 @media (min-width:700px){.modal-bg{align-items:center;padding:20px}}
-.modal{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+.modal{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:hidden;display:flex;flex-direction:column;border-radius:20px 20px 0 0}
+/* v1.1.1: el scroll va en una capa interior, así la barra no rompe las esquinas redondeadas */
+.modal-in{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18px 18px calc(18px + env(safe-area-inset-bottom));scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.modal-in::-webkit-scrollbar{width:8px}
+.modal-in::-webkit-scrollbar-track{background:transparent;margin:16px 0}
+.modal-in::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px;border:2px solid var(--bg)}
 @media (min-width:700px){.modal{border-radius:20px}}
 .modal.wide{max-width:860px}
 .modal h2{font-family:var(--display);font-weight:400;font-size:1.7rem;letter-spacing:.03em;margin:0 0 4px;line-height:1.1}
@@ -267,8 +272,10 @@ a.mini-btn{text-decoration:none}
 <script>
 'use strict';
 /* =====================================================================
-   MiPlan — PWA de seguimiento de planes anuales · v1.1.0 · 07-dic-2026
-   Backend: MiPlan_v1.1.0.gs (GAS Web App). Base: Tilde v1.1.0 (local-first).
+   MiPlan — PWA de seguimiento de planes anuales · v1.1.1 · 09-dic-2026
+   Backend: MiPlan_v1.1.1.gs (GAS Web App). Base: Tilde v1.1.0 (local-first).
+   v1.1.1: diálogos con scroll interior (esquinas redondeadas intactas); ya no se cierran con un clic afuera
+           ni con Esc (solo con Cerrar/Cancelar); un estado de tarea que cuenta como terminada cuenta siempre en el total.
    v1.1.0: códigos ocultos por defecto (Mi cuenta › Mostrar códigos), sangría e íconos por nivel,
            avance del Tema automático (tareas terminadas ÷ total), estado del Tema en el detalle,
            Tarea con asignado opcional, adjuntos del Tema en Drive.
@@ -277,7 +284,7 @@ a.mini-btn{text-decoration:none}
    ===================================================================== */
 const CONFIG = {
   APP_NAME: 'MiPlan',                // parametrizable
-  APP_VERSION: '1.1.0',
+  APP_VERSION: '1.1.1',
   MAX_ADJUNTO_MB: 10,
   GAS_URL: 'https://script.google.com/macros/s/AKfycbym3WtpGwqZnN5bXdj7rpTfsKm_XRKBJDRLa-QfIMuWBvFMuHf9Jv8sOYH5EQR7WVFR/exec',
   LS: 'miplan_',
@@ -336,9 +343,9 @@ function toast(msg, type) {
   setTimeout(() => el.remove(), type === 'error' ? 6000 : 2600);
 }
 function openModal(html, wide) {
-  const prev = document.querySelector('.modal'); const scr = prev ? prev.scrollTop : 0;
-  $('#modalRoot').innerHTML = '<div class="modal-bg" id="modalBg"><div class="modal' + (wide ? ' wide' : '') + '" role="dialog">' + html + '</div></div>';
-  $('#modalBg').addEventListener('click', e => { if (e.target.id === 'modalBg') closeModal(); });
+  const prev = document.querySelector('.modal-in'); const scr = prev ? prev.scrollTop : 0;
+  // v1.1.1: un clic en el fondo NO cierra (se perdía lo cargado). Se cierra con Cerrar/Cancelar.
+  $('#modalRoot').innerHTML = '<div class="modal-bg" id="modalBg"><div class="modal' + (wide ? ' wide' : '') + '" role="dialog" aria-modal="true"><div class="modal-in">' + html + '</div></div></div>';
   return scr;
 }
 function closeModal() { $('#modalRoot').innerHTML = ''; S.open = null; S.panelSync = false; }
@@ -460,7 +467,7 @@ function atrasado(t) {
 }
 function contador(t) {
   let tot = 0, ter = 0;
-  tareasDe(t.id).forEach(x => { if (!x.activo) return; const e = estTarea(x.estado); if (e.cuentaTotal !== false) tot++; if (e.cuentaTerminada) ter++; });
+  tareasDe(t.id).forEach(x => { if (!x.activo) return; const e = estTarea(x.estado); if (e.cuentaTotal !== false || e.cuentaTerminada) tot++; if (e.cuentaTerminada) ter++; /* v1.1.1: terminada cuenta siempre en el total */ });
   return { tot, ter };
 }
 // v1.1.0: el avance del Tema es automático = tareas terminadas ÷ tareas que cuentan (igual que el GAS)
@@ -1041,7 +1048,7 @@ function openTema(id, mantener) {
     '<div class="tl" style="margin-top:6px">' + (hist.length ? hist.slice(0, 200).map(teHtml).join('') : '<div class="empty small">Sin actividad todavía.</div>') + '</div></div>';
   const borrador = mantener && $('#fCom') ? $('#fCom').value : '';
   const scr = openModal(h, true);
-  if (mantener) { document.querySelector('.modal').scrollTop = scr; if (borrador) $('#fCom').value = borrador; }
+  if (mantener) { document.querySelector('.modal-in').scrollTop = scr; if (borrador) $('#fCom').value = borrador; }
   S.open = { tipo: 'tema', id };
 }
 
@@ -1151,7 +1158,6 @@ document.addEventListener('click', e => {
   }
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && $('#modalBg')) closeModal();
   if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('tk')) { e.preventDefault(); e.target.click(); }
 });
 document.addEventListener('input', e => {
