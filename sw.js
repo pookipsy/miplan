@@ -1,8 +1,8 @@
-/* MiPlan — service worker v1.2.0
+/* MiPlan — service worker v1.3.0
    Red primero (siempre la última versión si hay conexión), copia guardada si no hay red.
    Las llamadas al GAS (script.google.com) y version.json nunca se guardan en caché. */
-const CACHE = 'miplan-v1.2.0';
-const ASSETS = ['./', 'index.html', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon.svg', 'icons/favicon.ico', 'icons/apple-touch-icon.png'];
+const CACHE = 'miplan-v1.3.0';
+const ASSETS = ['./', 'index.html', 'lapiz.js', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon.svg', 'icons/favicon.ico', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(ASSETS.map(a => c.add(a).catch(() => {})))).then(() => self.skipWaiting()));
 });

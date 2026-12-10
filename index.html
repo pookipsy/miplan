@@ -6,7 +6,7 @@
 <title>MiPlan</title>
 <meta name="description" content="MiPlan — seguimiento de planes anuales">
 <meta name="theme-color" content="#26262a">
-<!-- MiPlan v1.2.0 -->
+<!-- MiPlan v1.3.0 -->
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -249,6 +249,115 @@ a.mini-btn{text-decoration:none}
 .spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 14px}
 .center{text-align:center}
 
+/* ===================== v1.3.0 · Gantt ===================== */
+.seg{display:inline-flex;border:1.5px solid var(--border);border-radius:10px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:transparent;padding:7px 12px;font-weight:600;font-size:.85rem;color:var(--muted)}
+.seg button.on{background:var(--accent);color:var(--on-accent)}
+.gt-ley{margin-left:auto;display:flex;gap:12px;flex-wrap:wrap;font-size:.76rem;color:var(--muted);align-items:center}
+.gt-ley span{display:inline-flex;align-items:center;gap:5px}
+.gt-ley i{display:inline-block}
+.lg-bar{width:18px;height:9px;border-radius:3px;background:linear-gradient(90deg,var(--accent) 60%,color-mix(in srgb,var(--accent) 22%,var(--surface)) 60%);border:1px solid var(--accent)}
+.lg-base{width:18px;height:4px;border-radius:2px;background:var(--muted);opacity:.55}
+.lg-hoy{width:2px;height:12px;background:var(--bad)}
+.lg-dot{width:8px;height:8px;border-radius:50%;background:var(--ok);border:1.5px solid var(--surface)}
+.gt{overflow:auto;max-height:calc(100vh - 230px);border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);scrollbar-width:thin}
+.gt-in{position:relative}
+.gt-body{position:relative}
+.gt-row{display:flex;min-height:34px;border-bottom:1px solid color-mix(in srgb,var(--border) 70%,transparent)}
+.gt-lbl{position:sticky;left:0;z-index:3;flex:none;background:var(--surface);border-right:1px solid var(--border);display:flex;align-items:center;gap:6px;padding:4px 8px;font-size:.84rem;min-width:0}
+.gt-lbl .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gt-lbl .av{width:22px;height:22px;font-size:.6rem;flex:none}
+.gt-lbl .chip{font-size:.66rem;padding:1px 6px;flex:none}
+.gt-row.gt .gt-lbl .nm{cursor:pointer}
+.gt-row.gt .gt-lbl .nm:hover{color:var(--accent-strong);text-decoration:underline}
+.gt-row.gt.late .gt-lbl .nm{color:var(--bad)}
+.gt-row.gp{background:var(--surface-2)}
+.gt-row.gp .gt-lbl{background:var(--surface-2);font-weight:700}
+.gt-row.ge .gt-lbl{font-weight:600;padding-left:20px}
+.gt-row.gt .gt-lbl{padding-left:34px}
+.gt-lbl .tog{border:0;background:transparent;padding:0;width:20px;height:20px;display:grid;place-items:center;color:var(--muted);flex:none}
+.gt-lbl .tog svg{width:15px;height:15px}
+.gt-trk{position:relative;flex:none}
+.gt-trk.semanal{background-image:linear-gradient(to right,color-mix(in srgb,var(--border) 55%,transparent) 1px,transparent 1px);background-repeat:repeat-x}
+.gt-head{position:sticky;top:0;z-index:5;min-height:46px;background:var(--surface);border-bottom:1.5px solid var(--border)}
+.gt-head .gt-lbl{z-index:6;font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.gt-mes{position:absolute;top:4px;height:20px;padding-left:6px;font-size:.78rem;font-weight:700;border-left:1px solid var(--border);white-space:nowrap;overflow:hidden}
+.gt-sem{position:absolute;top:26px;font-size:.66rem;color:var(--muted);padding-left:3px;border-left:1px solid color-mix(in srgb,var(--border) 80%,transparent);height:18px}
+.gt-vl{position:absolute;top:0;bottom:0;width:1px;background:var(--border);z-index:1;pointer-events:none}
+.gt-hoy{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--bad);z-index:2;pointer-events:none;opacity:.85}
+.gt-hoy::before{content:'hoy';position:absolute;top:2px;left:4px;font-size:.62rem;font-weight:800;color:var(--bad);text-transform:uppercase}
+.gt-bar{position:absolute;top:8px;height:16px;border-radius:5px;background:color-mix(in srgb,var(--c) 20%,var(--surface));border:1.5px solid var(--c);overflow:hidden;cursor:pointer;z-index:2}
+.gt-bar>span{display:block;height:100%;background:var(--c)}
+.gt-bar:hover{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent)}
+.gt-bar.late{border-color:var(--bad);box-shadow:0 0 0 2px color-mix(in srgb,var(--bad) 22%,transparent)}
+.gt-base{position:absolute;top:26px;height:4px;border-radius:2px;background:var(--muted);opacity:.5;z-index:1}
+.gt-pc{position:absolute;top:9px;font-size:.7rem;font-weight:700;color:var(--muted);white-space:nowrap;z-index:2}
+.gt-dot{position:absolute;top:12px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;border:1.5px solid var(--surface);z-index:3;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.gt-gbar{position:absolute;top:13px;height:8px;border-radius:4px;background:color-mix(in srgb,var(--text) 18%,transparent);overflow:hidden}
+.gt-gbar>span{display:block;height:100%;background:color-mix(in srgb,var(--text) 55%,transparent)}
+@media (max-width:899px){.gt{max-height:calc(100vh - 290px)}.gt-ley{width:100%;margin-left:0}}
+
+/* ===================== v1.3.0 · Dashboard y Copiar resumen ===================== */
+.dsh-k .kpi .v{display:flex;align-items:center;gap:8px}
+.sem{display:inline-block;width:14px;height:14px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 25%,transparent);flex:none}
+.sem.sm{width:9px;height:9px;margin-right:6px;box-shadow:none;vertical-align:middle}
+.kpi.sem-ok{border-color:color-mix(in srgb,var(--ok) 45%,var(--border))}.kpi.sem-warn{border-color:color-mix(in srgb,var(--warn) 50%,var(--border))}.kpi.sem-bad{border-color:color-mix(in srgb,var(--bad) 50%,var(--border))}
+.dsh-cmp{display:flex;flex-direction:column;gap:10px}
+.dsh-cmp .lb{display:grid;grid-template-columns:100px 1fr 46px;align-items:center;gap:10px;font-size:.88rem}
+.dsh-cmp .bar{height:12px}
+.dsh-cmp .bar.plan>span{background:color-mix(in srgb,var(--muted) 70%,transparent)}
+.dsh-cmp b{text-align:right}
+.dsh-sel{max-width:340px}
+@media (max-width:899px){.dsh-sel{flex:1 1 100%;max-width:none}}
+@media (max-width:760px){.dsh-t .hm{display:none}.dsh-t .bar.mini{width:46px}}
+.dsh-t{width:100%;border-collapse:collapse;font-size:.9rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.dsh-t th{text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:9px 12px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.dsh-t td{padding:9px 12px;border-bottom:1px solid var(--border)}
+.dsh-t tr:last-child td{border-bottom:0}
+.dsh-t .r{text-align:right;white-space:nowrap}
+.dsh-t .bar.mini{display:inline-block;width:70px;vertical-align:middle;margin-right:8px}
+.dsh-at{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border);cursor:pointer}
+.dsh-at:last-child{border-bottom:0}
+.dsh-at:hover{background:var(--surface-2)}
+.dsh-at .nm{font-weight:600}
+.share{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:20px}
+.share-b{display:flex;align-items:center;gap:14px;text-align:left;padding:14px 16px;border-radius:16px;border:1.5px solid color-mix(in srgb,var(--accent) 35%,var(--border));
+  background:linear-gradient(135deg,var(--accent-soft),var(--surface));color:var(--text);transition:transform .12s,box-shadow .12s,border-color .12s}
+.share-b:hover{transform:translateY(-2px);box-shadow:0 10px 24px color-mix(in srgb,var(--accent) 22%,transparent);border-color:var(--accent)}
+.share-b:active{transform:translateY(0)}
+.share-b .si{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;flex:none;color:#fff;box-shadow:0 6px 14px rgba(0,0,0,.15)}
+.share-b .si svg{width:28px;height:28px}
+.share-b.wa .si{background:#25d366}
+.share-b.ml .si{background:linear-gradient(135deg,#7f62cc,#5b43a8)}
+.share-b b{display:block;font-size:1rem}
+.share-b small{display:block;color:var(--muted);font-size:.78rem;margin-top:2px;line-height:1.35}
+.share-b.hecho{border-color:var(--ok)}
+
+/* ===================== v1.3.0 · Actividad ===================== */
+.act-dia{font-size:.75rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:18px 4px 8px}
+.act-tl{padding-top:4px;padding-bottom:4px}
+.act-it{padding:8px 0;border-bottom:1px solid var(--border)}
+.act-it:last-child{border-bottom:0}
+.act-tema{display:inline-flex;align-items:center;gap:6px;border:0;background:var(--accent-soft);color:var(--accent-strong);border-radius:8px;padding:3px 9px;font-size:.78rem;font-weight:700;margin-bottom:4px;max-width:100%;text-align:left}
+.act-tema svg{width:13px;height:13px;flex:none}
+.act-tema.sin{background:var(--surface-2);color:var(--muted)}
+button.act-tema:hover{text-decoration:underline}
+.act-it .te{margin:0}
+
+/* ===================== v1.3.0 · Menú "Más" (celular) y Lápiz ===================== */
+.nav-mas{position:fixed;right:10px;bottom:calc(var(--nav-h) + 10px + env(safe-area-inset-bottom));z-index:26;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.2);padding:6px;display:flex;flex-direction:column;min-width:190px}
+.nav-mas button{display:flex;align-items:center;gap:10px;border:0;background:transparent;padding:11px 12px;border-radius:10px;font-weight:600;color:var(--text);text-align:left}
+.nav-mas button.on{background:var(--accent-soft);color:var(--accent-strong)}
+.nav-mas svg{width:20px;height:20px}
+.hdr-lapiz{display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid rgba(255,255,255,.25);color:inherit;border-radius:10px;padding:7px 11px;font-weight:600;font-size:.85rem}
+.hdr-lapiz svg{width:17px;height:17px}
+.hdr-lapiz:hover{background:rgba(255,255,255,.1)}
+.hdr-lapiz.lpz-on{background:#ef4444;border-color:#ef4444;color:#fff}
+.btn.lpz-on{background:#ef4444;border-color:#ef4444;color:#fff}
+.pz-lapiz-flot{display:none;position:fixed;top:14px;right:250px;z-index:40}
+body.pz-full .pz-lapiz-flot{display:inline-flex}
+@media (max-width:560px),(pointer:coarse) and (max-height:560px){.hdr-lapiz{display:none!important}}
+
 /* ===================== v1.2.0 · Tablero ===================== */
 .tb-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 .tb-tools .input{width:auto;min-width:130px;max-width:220px;padding:8px 11px;font-size:.9rem}
@@ -370,6 +479,7 @@ body.pz-full .pz-salir{display:inline-flex}
     <div class="sp"></div>
     <button class="sync ok" id="sync" title="Sincronización"><span class="dot"></span><span id="syncTxt">…</span></button>
     <button class="btn-install hidden" id="btnInstall">Instalar</button>
+    <button class="hdr-lapiz" id="btnLapiz" title="Lápiz — anotar sobre la pantalla (Esc para salir)" aria-label="Lápiz"></button>
     <button class="icon-btn" id="btnTheme" title="Modo claro / oscuro" aria-label="Cambiar tema"></button>
     <button class="me-btn" id="btnMe" title="Mi cuenta" aria-label="Mi cuenta"></button>
   </header>
@@ -383,11 +493,20 @@ body.pz-full .pz-salir{display:inline-flex}
 <div class="toasts" id="toasts"></div>
 <div id="modalRoot"></div>
 
+<script src="lapiz.js"></script>
 <script>
 'use strict';
 /* =====================================================================
-   MiPlan — PWA de seguimiento de planes anuales · v1.2.0 · 10-dic-2026
-   Backend: MiPlan_v1.2.0.gs (GAS Web App). Base: Tilde v1.1.0 (local-first).
+   MiPlan — PWA de seguimiento de planes anuales · v1.3.0 · 10-dic-2026
+   Backend: MiPlan_v1.3.0.gs (GAS Web App). Base: Tilde v1.1.0 (local-first).
+   v1.3.0 (etapa 2, segunda parte):
+           · Gantt (solo para ver): Plan › Eje plegables, barra con avance, línea base, hoy, tareas como puntos,
+             escala semanas/meses. El administrador aprueba / re-aprueba la línea base (op 'base', viaja por la cola).
+           · Dashboard básico por Plan ("Todo el Proyecto" al final): real, planificado, desvío con semáforo,
+             atrasados, tabla por Eje (o por Plan) y Copiar resumen para WhatsApp o Correo (solo copian).
+           · Actividad: línea de tiempo del Proyecto con filtros (plan, persona, tipo, período).
+           · Lápiz Global v3.0.0 (lapiz.js, genérico): botón en el encabezado y en la Pizarra (también en pantalla completa).
+           · Celular: barra inferior Mis temas · Tablero · Dashboard · Plan · Más (Gantt y Actividad).
    v1.2.0 (etapa 2, primera parte):
            · Tablero: una columna por estado del Tema; el asignado y el administrador arrastran la tarjeta para
              cambiar el estado (dedo: mantener apretada). Filtros Plan, Eje, Área y "Solo mías".
@@ -407,7 +526,7 @@ body.pz-full .pz-salir{display:inline-flex}
    ===================================================================== */
 const CONFIG = {
   APP_NAME: 'MiPlan',                // parametrizable
-  APP_VERSION: '1.2.0',
+  APP_VERSION: '1.3.0',
   MAX_ADJUNTO_MB: 10,
   GAS_URL: 'https://script.google.com/macros/s/AKfycbym3WtpGwqZnN5bXdj7rpTfsKm_XRKBJDRLa-QfIMuWBvFMuHf9Jv8sOYH5EQR7WVFR/exec',
   LS: 'miplan_',
@@ -442,7 +561,13 @@ const ICONS = {
   ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 01-2 2H6a2 2 0 01-2-2V8a2 2 0 012-2h4"/>',
   grip: '<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/>',
   eraser: '<path d="M8 20h12M4.5 15.5l9-9a2 2 0 012.8 0l2.2 2.2a2 2 0 010 2.8l-7.5 7.5H8.5z"/><path d="M9 11l5 5"/>',
-  full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'
+  full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  cal: '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  gantt: '<path d="M4 4v16h16"/><rect x="7" y="6.5" width="7" height="3" rx="1"/><rect x="10" y="11" width="8" height="3" rx="1"/><rect x="8" y="15.5" width="5" height="2.5" rx="1"/>',
+  dash: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
+  act: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+  pen: '<path d="M4 20h4L19 9a2.8 2.8 0 00-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
+  more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>'
 };
 function ic(n) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + ICONS[n] + '</svg>'; }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
@@ -625,6 +750,14 @@ function applyOp(D0, o) {
   const base = { fecha: o.mod, usuario: o.user, entidad: o.entidad, entidadId: o.id };
   const temaId = temaIdDeOp(D0, o);
   if (o.entidad === 'comentario') { histLocal(D0, Object.assign(base, { id: o.opId + ':comentario', temaId, tipo: 'comentario', texto: o.campos.texto })); return; }
+  if (o.entidad === 'base') {                 // v1.3.0: aprobar / re-aprobar la línea base (solo administrador)
+    const pr = D0.proyectos.find(y => y.id === o.id); if (!pr) return;
+    const v = (Number(pr.lb) || 0) + 1;
+    pr.lb = String(v); pr.lbFecha = o.mod;
+    D0.temas.forEach(t => { const pe = D0.planEjes.find(y => y.id === t.planEjeId), p = pe && D0.planes.find(y => y.id === pe.planId); if (p && p.proyectoId === pr.id) { t.baseInicio = t.inicio; t.baseFin = t.fin; t.agregado = false; } });
+    histLocal(D0, Object.assign(base, { id: o.opId + ':aprobar', temaId: '', tipo: 'base', campo: 'aprobar', antes: v > 1 ? 'v' + (v - 1) : '', despues: 'v' + v, texto: (v > 1 ? 'Re-aprobó la línea base: versión ' : 'Aprobó la línea base: versión ') + v }));
+    return;
+  }
   const arr = D0[COLS[o.entidad]] || (D0[COLS[o.entidad]] = []);
   let x = arr.find(y => y.id === o.id);
   if (!x && o.entidad === 'adjunto') {        // v1.2.0: el único adjunto que se crea por la cola es el vínculo
@@ -638,7 +771,11 @@ function applyOp(D0, o) {
       tema: { avance: 0, peso: 0, asignado: '', area: '', activo: true, estado: (D0.catalogos.estadosTema.find(e => e.activo) || { estado: 'Pendiente' }).estado },
       tarea: { usuario: o.user, asignado: '', activo: true, fechaCarga: o.mod } }[o.entidad];
     x = Object.assign({ id: o.id }, def, o.campos);
-    if (o.entidad === 'tema') { x.baseInicio = x.inicio; x.baseFin = x.fin; }
+    if (o.entidad === 'tema') {
+      x.baseInicio = x.inicio; x.baseFin = x.fin;
+      const pe = D0.planEjes.find(y => y.id === x.planEjeId), p = pe && D0.planes.find(y => y.id === pe.planId), pr = p && D0.proyectos.find(y => y.id === p.proyectoId);
+      x.agregado = !!(pr && pr.lb);                                          // v1.3.0: alta después de aprobar la línea base
+    }
     arr.push(x);
     if (o.entidad === 'tarea') histLocal(D0, Object.assign(base, { id: o.opId + ':alta', temaId, tipo: 'tarea', campo: 'alta', despues: x.estado, texto: x.descripcion }));
     else histLocal(D0, Object.assign(base, { id: o.opId + ':alta', temaId, tipo: 'alta', campo: 'alta', texto: ({ proyecto: 'Alta de proyecto: ', plan: 'Alta de plan: ', planEje: 'Alta de eje en el plan', tema: 'Alta de tema: ' }[o.entidad]) + (x.nombre || '') }));
@@ -908,22 +1045,37 @@ function abrirCuenta() {
    Navegación
    ===================================================================== */
 const VIEWS = [{ id: 'mis', label: 'Mis temas', ic: 'mis' }, { id: 'plan', label: 'Plan', ic: 'plan' }, { id: 'tablero', label: 'Tablero', ic: 'board' },
+  { id: 'gantt', label: 'Gantt', ic: 'gantt' }, { id: 'dashboard', label: 'Dashboard', ic: 'dash' }, { id: 'actividad', label: 'Actividad', ic: 'act' },
   { id: 'pizarra', label: 'Pizarra', ic: 'pizarra', soloCompu: true }];
+const NAV_ABAJO = ['mis', 'tablero', 'dashboard', 'plan'];                 // v1.3.0: barra inferior; el resto va en "Más"
+const MQ_ABAJO = window.matchMedia ? matchMedia('(max-width: 899px)') : { matches: false };
 function renderNav() {
   const col = document.body.classList.contains('nav-col');
-  $('#nav').innerHTML = VIEWS.filter(v => !v.soloCompu || !esCelular()).map(v => '<button data-act="nav" data-v="' + v.id + '" title="' + v.label + '" class="' + (S.view === v.id ? 'on' : '') + '">' + ic(v.ic) + '<span>' + v.label + '</span></button>').join('') +
+  const vs = VIEWS.filter(v => !v.soloCompu || !esCelular());
+  const btn = v => '<button data-act="nav" data-v="' + v.id + '" title="' + v.label + '" class="' + (S.view === v.id ? 'on' : '') + '">' + ic(v.ic) + '<span>' + v.label + '</span></button>';
+  if (MQ_ABAJO.matches) {
+    const resto = vs.filter(v => !NAV_ABAJO.includes(v.id));
+    $('#nav').innerHTML = NAV_ABAJO.map(id => btn(vs.find(v => v.id === id))).join('') +
+      '<button data-act="navMas" title="Más" class="' + (resto.some(v => v.id === S.view) || S.navMas ? 'on' : '') + '" aria-expanded="' + !!S.navMas + '">' + ic('more') + '<span>Más</span></button>' +
+      (S.navMas ? '<div class="nav-mas" role="menu">' + resto.map(btn).join('') + '</div>' : '');
+    return;
+  }
+  S.navMas = false;
+  $('#nav').innerHTML = vs.map(btn).join('') +
     '<button class="nav-toggle" data-act="navToggle" title="' + (col ? 'Expandir menú' : 'Colapsar menú') + '">' + ic(col ? 'colR' : 'colL') + '<span>Colapsar</span></button>';
 }
 function toggleNav() { const c = !document.body.classList.contains('nav-col'); document.body.classList.toggle('nav-col', c); store.set('navCol', c); renderNav(); }
-function go(view) { S.view = view; render(); window.scrollTo(0, 0); }
+function go(view) { if (view !== S.view && window.Lapiz) Lapiz.borrar(); S.view = view; S.navMas = false; render(); window.scrollTo(0, 0); }   // v1.3.0: al cambiar de vista se borran las marcas del Lápiz
 function render() {
   if (S.view === 'pizarra' && esCelular()) S.view = 'tablero';            // v1.2.0: la pizarra es solo compu y tablet
   const keep = {};
   document.querySelectorAll('#main [data-keep]').forEach(el => { keep[el.dataset.keep] = [el.scrollLeft, el.scrollTop]; });
   renderNav();
-  $('#main').innerHTML = { mis: viewMis, plan: viewPlan, tablero: viewTablero, pizarra: viewPizarra }[S.view]();
+  $('#main').innerHTML = { mis: viewMis, plan: viewPlan, tablero: viewTablero, pizarra: viewPizarra, gantt: viewGantt, dashboard: viewDashboard, actividad: viewActividad }[S.view]();
   document.querySelectorAll('#main [data-keep]').forEach(el => { const k = keep[el.dataset.keep]; if (k) { el.scrollLeft = k[0]; el.scrollTop = k[1]; } });
   if (S.view === 'pizarra') layoutPizarra();
+  if (S.view === 'gantt' && (gtPrimera || !keep.gt)) { gtPrimera = false; gtIrHoy(false); }
+  document.querySelectorAll('[data-act="lapiz"]').forEach(b => b.classList.toggle('lpz-on', !!(window.Lapiz && Lapiz.abierto())));
 }
 function renderSafe() {
   if (ARR) return;                                                          // v1.2.0: no repintar en medio de un arrastre
@@ -1144,9 +1296,11 @@ function viewPizarra() {
     .sort((a, b) => codTema(a).localeCompare(codTema(b), undefined, { numeric: true }));
   h += '<div class="pz-top"><h1 class="title">Pizarra</h1><span class="cnt">' + puestas.length + ' en la pizarra</span>' +
     '<span class="nota-tmp">Para reuniones y videollamadas. No se guarda.</span><span class="grow"></span>' +
+    '<button class="btn sm" data-act="lapiz" title="Lápiz — anotar sobre la pizarra (Esc para salir)">' + ic('pen') + 'Lápiz</button>' +
     '<button class="btn sm" data-act="pzFull">' + ic('full') + 'Pantalla completa</button>' +
     '<button class="btn sm" data-act="pzBorrar"' + (puestas.length ? '' : ' disabled') + '>' + ic('eraser') + 'Borrar pizarra</button></div>';
   h += '<button class="btn sm pz-salir" data-act="pzFull">' + ic('x') + 'Salir de pantalla completa</button>';
+  h += '<button class="btn sm pz-lapiz-flot" data-act="lapiz" title="Lápiz (Esc para salir)">' + ic('pen') + 'Lápiz</button>';
   h += '<div class="pz-wrap"><aside class="pz-band' + (S.pz.cerrada ? ' cerrada' : '') + '" id="pzBand">' +
     '<div class="pz-band-cab"><button class="mini-btn" data-act="pzBand" title="' + (S.pz.cerrada ? 'Abrir la barra' : 'Cerrar la barra') + '" aria-label="' + (S.pz.cerrada ? 'Abrir la barra' : 'Cerrar la barra') + '">' + ic(S.pz.cerrada ? 'colR' : 'colL') + '</button>' +
       '<span class="t">Temas</span><span class="n">' + band.length + '</span></div>' +
@@ -1299,6 +1453,242 @@ function arrSoltar() {
 }
 
 /* =====================================================================
+   v1.3.0 · GANTT (solo para ver). Barras de Tema con avance, línea base, hoy y tareas como puntos.
+   El administrador aprueba / re-aprueba la línea base desde acá.
+   ===================================================================== */
+S.gantt = Object.assign({ plan: '', escala: 'sem', cerrados: [] }, store.get('gantt', {}));
+let gtPrimera = true;                                     // primera vez en la sesión: el Gantt se ubica en "hoy"
+function guardarGt() { store.set('gantt', { plan: S.gantt.plan, escala: S.gantt.escala, cerrados: S.gantt.cerrados }); }
+const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+const ymd = d => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+const dias = (a, b) => Math.round((D(b) - D(a)) / DAY);
+function lbTxt(pr) { return pr.lb ? 'Línea base v' + pr.lb + (pr.lbFecha ? ' · aprobada el ' + fmtD(String(pr.lbFecha).slice(0, 10)) : '') : 'Sin línea base aprobada: la base sigue a las fechas'; }
+function viewGantt() {
+  const pr = proyectoActual();
+  let h = '<div class="wrap" style="max-width:none">';
+  if (!pr) return h + '<h1 class="title">Gantt</h1><div class="card empty">Todavía no hay un proyecto cargado.</div></div>';
+  const g = S.gantt, planes = planesDe(pr.id).filter(p => p.activo);
+  if (g.plan && !planes.some(p => p.id === g.plan)) g.plan = '';
+  const temas = temasProyecto(pr.id).filter(t => !g.plan || temaPadres(t).p.id === g.plan);
+  h += '<div class="row wrapr" style="margin-bottom:4px"><h1 class="title grow">Gantt</h1>' +
+    '<span class="chip ' + (pr.lb ? 'acc' : '') + '" title="' + esc(lbTxt(pr)) + '">' + ic('flag') + esc(pr.lb ? 'Línea base v' + pr.lb : 'Sin línea base') + '</span>' +
+    (isAdmin() ? '<button class="btn sm primary" data-act="gtAprobar">' + ic('check') + (pr.lb ? 'Re-aprobar línea base' : 'Aprobar plan') + '</button>' : '') + '</div>';
+  h += '<p class="subtitle">' + esc(pr.nombre) + ' · ' + esc(lbTxt(pr)) + '</p>';
+  h += '<div class="tb-tools">' + selFiltro('gtPlan', g.plan, 'Todos los planes', planes) +
+    '<div class="seg" role="group" aria-label="Escala"><button class="' + (g.escala === 'sem' ? 'on' : '') + '" data-act="gtEscala" data-v="sem">Semanas</button><button class="' + (g.escala === 'mes' ? 'on' : '') + '" data-act="gtEscala" data-v="mes">Meses</button></div>' +
+    '<button class="btn sm" data-act="gtHoy">' + ic('cal') + 'Hoy</button>' +
+    '<span class="gt-ley"><span><i class="lg-bar"></i>Real (avance)</span>' + (pr.lb ? '<span><i class="lg-base"></i>Línea base</span>' : '') + '<span><i class="lg-hoy"></i>Hoy</span><span><i class="lg-dot"></i>Tarea</span></span></div>';
+  if (!temas.length) return h + '<div class="card empty">No hay temas para mostrar.</div></div>';
+  // rango: del primer mes al último (fechas y línea base)
+  let mn = temas[0].inicio, mx = temas[0].fin;
+  temas.forEach(t => { [t.inicio, t.baseInicio].forEach(x => { if (x && x < mn) mn = x; }); [t.fin, t.baseFin].forEach(x => { if (x && x > mx) mx = x; }); });
+  const hoy = hoyStr();
+  const d0 = D(mn); d0.setDate(1);
+  const d1 = D(mx); d1.setMonth(d1.getMonth() + 1, 0);
+  const ini = ymd(d0), fin = ymd(d1);
+  const ppd = g.escala === 'sem' ? 5 : 1.8, W = Math.round((dias(ini, fin) + 1) * ppd), LBL = esCelular() ? 150 : 300;
+  const x = s => dias(ini, s) * ppd;
+  // encabezado: meses (y semanas)
+  let meses = '', lineas = '', semanas = '';
+  for (let m = new Date(d0); m <= d1; m.setMonth(m.getMonth() + 1)) {
+    const a = ymd(m), b = ymd(new Date(m.getFullYear(), m.getMonth() + 1, 0));
+    const l = x(a), w = (dias(a, b) + 1) * ppd;
+    meses += '<div class="gt-mes" style="left:' + l + 'px;width:' + w + 'px">' + MESES[m.getMonth()] + (w > 60 ? ' ' + m.getFullYear() : '') + '</div>';
+    lineas += '<div class="gt-vl" style="left:' + (LBL + l) + 'px"></div>';
+  }
+  let lunes0 = '';
+  if (g.escala === 'sem') {
+    const l0 = new Date(d0); while (l0.getDay() !== 1) l0.setDate(l0.getDate() + 1);
+    lunes0 = ymd(l0);
+    for (let l = new Date(l0); l <= d1; l.setDate(l.getDate() + 7)) semanas += '<div class="gt-sem" style="left:' + x(ymd(l)) + 'px">' + l.getDate() + '</div>';
+  }
+  const fondo = g.escala === 'sem' ? 'background-size:' + (7 * ppd) + 'px 100%;background-position:' + x(lunes0) + 'px 0' : '';
+  const ced = new Set(g.cerrados);
+  const barraGrupo = L => {
+    if (!L.length) return '';
+    let a = L[0].inicio, b = L[0].fin; L.forEach(t => { if (t.inicio < a) a = t.inicio; if (t.fin > b) b = t.fin; });
+    const re = r0(realDe(L));
+    return '<div class="gt-gbar" style="left:' + x(a) + 'px;width:' + Math.max(4, (dias(a, b) + 1) * ppd) + 'px" title="' + fmtD(a) + ' – ' + fmtD(b) + ' · real ' + re + '%"><span style="width:' + re + '%"></span></div>';
+  };
+  const fila = (cls, lbl, trk, extra) => '<div class="gt-row ' + cls + '"' + (extra || '') + '><div class="gt-lbl" style="width:' + LBL + 'px">' + lbl + '</div><div class="gt-trk' + (g.escala === 'sem' ? ' semanal' : '') + '" style="width:' + W + 'px;' + fondo + '">' + trk + '</div></div>';
+  const tog = id => '<button class="tog" data-act="gtTog" data-id="' + id + '" aria-label="Plegar o expandir">' + ic(ced.has(id) ? 'chev' : 'down') + '</button>';
+  let filas = '';
+  planes.filter(p => !g.plan || p.id === g.plan).forEach(p => {
+    const tp = temas.filter(t => temaPadres(t).p.id === p.id);
+    if (!tp.length) return;
+    filas += fila('gp', tog(p.id) + '<span class="nm">' + codTxt(codPlan(p)) + esc(p.nombre) + '</span>', barraGrupo(tp));
+    if (ced.has(p.id)) return;
+    ejesDe(p.id).filter(pe => pe.activo).forEach(pe => {
+      const te = tp.filter(t => t.planEjeId === pe.id).sort((a, b) => a.inicio.localeCompare(b.inicio) || byNum(a, b));
+      if (!te.length) return;
+      filas += fila('ge', tog(pe.id) + '<span class="nm">' + codTxt(codEje(pe)) + esc(eje(pe.ejeId).nombre) + '</span>', barraGrupo(te));
+      if (ced.has(pe.id)) return;
+      te.forEach(t => {
+        const e = estTema(t.estado), col = colorCss(e.color), av = avanceT(t), at = atrasado(t);
+        const dots = tareasDe(t.id).filter(y => y.activo).map(y => { const et = estTarea(y.estado);
+          return '<i class="gt-dot" style="left:' + (x(y.fecha) + ppd / 2) + 'px;background:' + colorCss(et.color) + '" title="' + esc(fmtD(y.fecha) + ' · ' + et.estado + ' · ' + y.descripcion.slice(0, 80)) + '"></i>'; }).join('');
+        const tit = esc(t.nombre + ' · ' + fmtD(t.inicio) + ' – ' + fmtD(t.fin) + ' · avance ' + av + '%' + (pr.lb ? ' · base ' + fmtD(t.baseInicio) + ' – ' + fmtD(t.baseFin) : '') + (at ? ' · atrasado' : ''));
+        const trk = (pr.lb && t.baseInicio && !t.agregado ? '<div class="gt-base" style="left:' + x(t.baseInicio) + 'px;width:' + Math.max(3, (dias(t.baseInicio, t.baseFin) + 1) * ppd) + 'px"></div>' : '') +
+          '<div class="gt-bar' + (at ? ' late' : '') + '" data-act="tema" data-id="' + t.id + '" title="' + tit + '" style="left:' + x(t.inicio) + 'px;width:' + Math.max(4, (dias(t.inicio, t.fin) + 1) * ppd) + 'px;--c:' + col + '"><span style="width:' + av + '%"></span></div>' +
+          '<span class="gt-pc" style="left:' + (x(t.fin) + ppd + 6) + 'px">' + av + '%</span>' + dots;
+        filas += fila('gt' + (at ? ' late' : ''), '<span class="nm" data-act="tema" data-id="' + t.id + '" role="button" tabindex="0" title="' + esc(t.nombre) + '">' + codTxt(codTema(t)) + esc(t.nombre) + '</span>' +
+          (t.agregado ? '<span class="chip">agregado</span>' : '') + avatar(t.asignado), trk);
+      });
+    });
+  });
+  const hoyL = hoy >= ini && hoy <= fin ? '<div class="gt-hoy" style="left:' + (LBL + x(hoy) + ppd / 2) + 'px" title="Hoy ' + fmtD(hoy) + '"></div>' : '';
+  h += '<div class="gt" id="gt" data-keep="gt" data-hoy="' + (hoy >= ini && hoy <= fin ? LBL + x(hoy) : '') + '"><div class="gt-in" style="width:' + (LBL + W) + 'px">' +
+    '<div class="gt-row gt-head"><div class="gt-lbl" style="width:' + LBL + 'px">Tema</div><div class="gt-trk" style="width:' + W + 'px">' + meses + semanas + '</div></div>' +
+    '<div class="gt-body">' + lineas + hoyL + filas + '</div></div></div>';
+  return h + '</div>';
+}
+function gtIrHoy(suave) {
+  const el = $('#gt'); if (!el || !el.dataset.hoy) return;
+  el.scrollTo({ left: Math.max(0, +el.dataset.hoy - el.clientWidth / 2), behavior: suave ? 'smooth' : 'auto' });
+}
+function aprobarBase() {
+  const pr = proyectoActual(); if (!pr || !isAdmin()) return;
+  const L = temasProyecto(pr.id), camb = L.filter(t => t.inicio !== t.baseInicio || t.fin !== t.baseFin || t.agregado);
+  const v = (Number(pr.lb) || 0) + 1;
+  openModal('<h2>' + (pr.lb ? 'Re-aprobar la línea base' : 'Aprobar el plan') + '</h2>' +
+    '<p>Se toman las fechas de hoy de los <b>' + L.length + ' temas</b> de ' + esc(pr.nombre) + ' como <b>línea base v' + v + '</b>. Contra ella se calcula el avance planificado y el desvío.</p>' +
+    (pr.lb ? '<div class="notice">Desde la v' + pr.lb + ' cambiaron <b>' + camb.length + '</b> tema(s) (fechas o agregados). La versión anterior queda guardada en el Sheet (solapa lineas_base) y la re-aprobación queda en la Actividad.</div>'
+      : '<div class="notice">Después de aprobar, cambiar las fechas de un tema ya no mueve su línea base. Los temas que se agreguen después aparecen como "agregado".</div>') +
+    '<div class="acts"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn primary" data-act="gtAprobarOk">' + ic('check') + (pr.lb ? 'Re-aprobar (v' + v + ')' : 'Aprobar (v1)') + '</button></div>');
+}
+
+/* =====================================================================
+   v1.3.0 · DASHBOARD (básico, centrado en el Plan) + Copiar resumen (WhatsApp / Correo)
+   ===================================================================== */
+S.dash = Object.assign({ plan: '' }, store.get('dash', {}));
+const PROY = '__proy';
+function dashDatos(pr) {
+  const planes = planesDe(pr.id).filter(p => p.activo);
+  if (!S.dash.plan || (S.dash.plan !== PROY && !planes.some(p => p.id === S.dash.plan))) S.dash.plan = planes[0] ? planes[0].id : PROY;
+  const esProy = S.dash.plan === PROY, pl = esProy ? null : plan(S.dash.plan);
+  const temas = temasProyecto(pr.id).filter(t => esProy || temaPadres(t).p.id === pl.id);
+  const re = realDe(temas), pn = planDe(temas), dv = re - pn;
+  const atr = temas.filter(atrasado).sort((a, b) => a.fin.localeCompare(b.fin));
+  const grupos = esProy ? planes.map(p => ({ id: p.id, nombre: codTxt(codPlan(p)) + p.nombre, L: temas.filter(t => temaPadres(t).p.id === p.id) }))
+    : ejesDe(pl.id).filter(pe => pe.activo).map(pe => ({ id: pe.id, nombre: codTxt(codEje(pe)) + eje(pe.ejeId).nombre, L: temas.filter(t => t.planEjeId === pe.id) }));
+  const desde = ymd(new Date(HOY().getTime() - 6 * DAY)), ids = new Set(temas.map(t => t.id));
+  const terminadas = S.data.tareas.filter(y => y.activo && ids.has(y.temaId) && estTarea(y.estado).cuentaTerminada && y.fecha >= desde && y.fecha <= hoyStr()).sort((a, b) => b.fecha.localeCompare(a.fecha));
+  return { planes, esProy, pl, nombre: esProy ? pr.nombre : pl.nombre, temas, re, pn, dv, atr, grupos: grupos.filter(x => x.L.length), terminadas };
+}
+function motivoAtraso(t) {
+  const e = estTema(t.estado);
+  if (e.atrasa) return 'estado ' + e.estado;
+  if (D(t.fin) < HOY()) return 'venció el ' + fmtDM(t.fin);
+  return 'desvío ' + dvTxt(avanceT(t) - planT(t, HOY()));
+}
+const ICON_WA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.2a9.8 9.8 0 00-8.4 14.8L2.3 21.8l4.9-1.3A9.8 9.8 0 1012 2.2zm0 17.8a8 8 0 01-4.1-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1112 20zm4.4-6c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.5.1-.6.8-.8 1-.3.2-.5.1a6.6 6.6 0 01-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.7-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 00-.7.3 2.8 2.8 0 00-.9 2.1 4.9 4.9 0 001 2.6 11.2 11.2 0 004.3 3.8c1.6.7 2.2.7 3 .6a2.6 2.6 0 001.7-1.2 2.1 2.1 0 00.1-1.2c0-.1-.2-.2-.5-.3z"/></svg>';
+const ICON_MAIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>';
+function viewDashboard() {
+  const pr = proyectoActual();
+  let h = '<div class="wrap">';
+  if (!pr) return h + '<h1 class="title">Dashboard</h1><div class="card empty">Todavía no hay un proyecto cargado.</div></div>';
+  const d = dashDatos(pr), sc = semCls(d.dv);
+  h += '<div class="row wrapr" style="margin-bottom:4px"><h1 class="title grow">Dashboard</h1>' +
+    '<select class="input dsh-sel" data-tb="dashPlan" aria-label="Plan">' + d.planes.map(p => '<option value="' + p.id + '"' + (p.id === S.dash.plan ? ' selected' : '') + '>' + esc(codTxt(codPlan(p)) + p.nombre) + '</option>').join('') +
+      '<option value="' + PROY + '"' + (d.esProy ? ' selected' : '') + '>Todo el Proyecto</option></select></div>';
+  h += '<p class="subtitle">' + esc(d.nombre) + ' · al ' + fmtD(hoyStr()) + ' · ' + d.temas.length + ' temas · ' + esc(pr.lb ? 'línea base v' + pr.lb : 'sin línea base aprobada') + '</p>';
+  h += '<div class="kpis dsh-k"><div class="card kpi"><div class="v">' + r0(d.re) + '%</div><div class="l">avance real</div></div>' +
+    '<div class="card kpi"><div class="v">' + r0(d.pn) + '%</div><div class="l">planificado a hoy</div></div>' +
+    '<div class="card kpi sem-' + sc + '"><div class="v dv-' + sc + '"><i class="sem"></i>' + dvTxt(d.dv) + '</div><div class="l">desvío</div></div>' +
+    '<div class="card kpi"><div class="v' + (d.atr.length ? ' dv-bad' : '') + '">' + d.atr.length + '</div><div class="l">temas atrasados</div></div></div>';
+  h += '<div class="card pad dsh-cmp"><div class="lb"><span>Real</span><div class="bar"><span style="width:' + r0(d.re) + '%"></span></div><b>' + r0(d.re) + '%</b></div>' +
+    '<div class="lb"><span>Planificado</span><div class="bar plan"><span style="width:' + r0(d.pn) + '%"></span></div><b>' + r0(d.pn) + '%</b></div></div>';
+  h += '<div class="sec">' + (d.esProy ? 'Por plan' : 'Por eje') + '</div><div class="tbl-wrap"><table class="dsh-t"><thead><tr><th>' + (d.esProy ? 'Plan' : 'Eje') + '</th><th class="r hm">Temas</th><th>Real</th><th class="r hm">Planificado</th><th class="r">Desvío</th></tr></thead><tbody>' +
+    (d.grupos.length ? d.grupos.map(gr => { const a = realDe(gr.L), p = planDe(gr.L), dv = a - p;
+      return '<tr><td>' + esc(gr.nombre) + '</td><td class="r hm">' + gr.L.length + '</td><td><span class="bar mini"><span style="width:' + a + '%"></span></span>' + r0(a) + '%</td><td class="r hm">' + r0(p) + '%</td><td class="r dv-' + semCls(dv) + '"><i class="sem sm"></i>' + dvTxt(dv) + '</td></tr>'; }).join('')
+      : '<tr><td colspan="5" class="empty">Sin temas.</td></tr>') + '</tbody></table></div>';
+  h += '<div class="sec">Temas atrasados (' + d.atr.length + ')</div><div class="card">' + (d.atr.length ? d.atr.map(t =>
+    '<div class="dsh-at" role="button" tabindex="0" data-act="tema" data-id="' + t.id + '">' + avatar(t.asignado) + '<div class="grow"><div class="nm">' + codTxt(codTema(t)) + esc(t.nombre) + '</div><div class="small muted">' + esc(nombreDe(t.asignado)) + ' · ' + esc(motivoAtraso(t)) + '</div></div><b>' + avanceT(t) + '%</b></div>').join('')
+    : '<div class="empty small">No hay temas atrasados.</div>') + '</div>';
+  h += '<div class="sec">Copiar resumen</div><div class="share"><button class="share-b wa" data-act="resumen" data-v="wa"><span class="si">' + ICON_WA + '</span><span><b>WhatsApp</b><small>Copia el resumen con formato para pegar en un chat o grupo</small></span></button>' +
+    '<button class="share-b ml" data-act="resumen" data-v="mail"><span class="si">' + ICON_MAIL + '</span><span><b>Correo</b><small>Copia el asunto y el texto para pegar en un mail</small></span></button></div>';
+  return h + '</div>';
+}
+function textoResumen(tipo) {
+  const pr = proyectoActual(); if (!pr) return '';
+  const d = dashDatos(pr), wa = tipo === 'wa', sem = { ok: '🟢', warn: '🟡', bad: '🔴' }[semCls(d.dv)];
+  const b = s => wa ? '*' + s + '*' : s, it = s => wa ? '_' + s + '_' : s, li = wa ? '• ' : '- ';
+  const titulo = 'MiPlan · ' + d.nombre;
+  const L = [];
+  if (!wa) L.push('Asunto: ' + titulo + ' · ' + fmtD(hoyStr()), '');
+  L.push(b(titulo), it('Resumen al ' + fmtD(hoyStr()) + (pr.lb ? ' · línea base v' + pr.lb : '')), '');
+  L.push((wa ? sem + ' ' : '') + b('Avance real:') + ' ' + r0(d.re) + '% · ' + b('planificado:') + ' ' + r0(d.pn) + '% · ' + b('desvío:') + ' ' + dvTxt(d.dv) + (wa ? '' : ' (' + { ok: 'en término', warn: 'atención', bad: 'atrasado' }[semCls(d.dv)] + ')'), '');
+  L.push(b('Temas atrasados (' + d.atr.length + ')'));
+  if (d.atr.length) d.atr.forEach(t => L.push(li + codTxt(codTema(t)) + t.nombre + ' — ' + nombreDe(t.asignado) + ' (' + motivoAtraso(t) + ')')); else L.push(li + 'Ninguno');
+  L.push('', b('Tareas terminadas en los últimos 7 días (' + d.terminadas.length + ')'));
+  if (d.terminadas.length) d.terminadas.slice(0, 30).forEach(y => L.push(li + fmtDM(y.fecha) + ' · ' + y.descripcion.replace(/\s+/g, ' ').slice(0, 90) + ' — ' + tema(y.temaId).nombre));
+  else L.push(li + 'Ninguna');
+  if (d.terminadas.length > 30) L.push(li + 'y ' + (d.terminadas.length - 30) + ' más');
+  return L.join('\n');
+}
+async function copiarTexto(txt) {
+  try { await navigator.clipboard.writeText(txt); return true; } catch (e) {
+    const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+    ta.remove(); return ok;
+  }
+}
+
+/* =====================================================================
+   v1.3.0 · ACTIVIDAD: la línea de tiempo de todo el Proyecto, con filtros
+   ===================================================================== */
+S.act = Object.assign({ plan: '', persona: '', tipo: '', periodo: '30' }, store.get('actividad', {}));
+let actLim = 150;
+function guardarAct() { store.set('actividad', { plan: S.act.plan, persona: S.act.persona, tipo: S.act.tipo, periodo: S.act.periodo }); }
+function actEntradas(pr) {
+  const temasP = new Map(), planesP = new Set(planesDe(pr.id).map(p => p.id)), pesP = new Set();
+  S.data.planEjes.forEach(pe => { if (planesP.has(pe.planId)) pesP.add(pe.id); });
+  S.data.temas.forEach(t => { if (pesP.has(t.planEjeId)) temasP.set(t.id, t); });
+  const planDeE = e => {
+    if (e.temaId && temasP.has(e.temaId)) return temaPadres(temasP.get(e.temaId)).p.id;
+    if (e.entidad === 'plan') return e.entidadId;
+    if (e.entidad === 'planEje') { const pe = planEje(e.entidadId); return pe ? pe.planId : ''; }
+    return '';
+  };
+  const delProy = e => (e.temaId && temasP.has(e.temaId)) || ((e.entidad === 'proyecto' || e.entidad === 'base') && e.entidadId === pr.id) ||
+    (e.entidad === 'plan' && planesP.has(e.entidadId)) || (e.entidad === 'planEje' && pesP.has(e.entidadId));
+  const desde = S.act.periodo === 'todo' ? '' : new Date(Date.now() - Number(S.act.periodo) * DAY).toISOString();
+  return S.data.historial.filter(e => e.tipo !== 'sin_cambios' && delProy(e) &&
+      (!S.act.plan || planDeE(e) === S.act.plan) && (!S.act.persona || e.usuario === S.act.persona) &&
+      (!S.act.tipo || e.tipo === S.act.tipo) && (!desde || String(e.fecha) >= desde))
+    .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+}
+function diaTxt(iso) {
+  const d = new Date(iso), k = ymd(d), hoy = hoyStr(), ayer = ymd(new Date(HOY().getTime() - DAY));
+  return k === hoy ? 'Hoy' : k === ayer ? 'Ayer' : ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'][d.getDay()] + ' ' + fmtD(k);
+}
+function viewActividad() {
+  const pr = proyectoActual();
+  let h = '<div class="wrap">';
+  if (!pr) return h + '<h1 class="title">Actividad</h1><div class="card empty">Todavía no hay un proyecto cargado.</div></div>';
+  const L = actEntradas(pr), planes = planesDe(pr.id).filter(p => p.activo);
+  const personas = Array.from(new Set(S.data.historial.map(e => e.usuario).filter(Boolean))).map(em => ({ id: em, nombre: nombreDe(em) })).sort((a, b) => a.nombre.localeCompare(b.nombre));
+  const sel = (k, val, ops) => '<select class="input" data-tb="' + k + '" aria-label="' + ops[0][1] + '">' + ops.map(o => '<option value="' + esc(o[0]) + '"' + (o[0] === val ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('') + '</select>';
+  h += '<h1 class="title">Actividad</h1><p class="subtitle">' + esc(pr.nombre) + ' · ' + L.length + ' movimiento(s) · la más nueva arriba</p>';
+  h += '<div class="tb-tools">' + sel('actPlan', S.act.plan, [['', 'Todos los planes']].concat(planes.map(p => [p.id, codTxt(codPlan(p)) + p.nombre]))) +
+    sel('actPersona', S.act.persona, [['', 'Todas las personas']].concat(personas.map(p => [p.id, p.nombre]))) +
+    sel('actTipo', S.act.tipo, [['', 'Todos los tipos'], ['cambio', 'Cambios'], ['tarea', 'Tareas'], ['comentario', 'Comentarios'], ['adjunto', 'Adjuntos y vínculos']]) +
+    sel('actPeriodo', S.act.periodo, [['7', 'Últimos 7 días'], ['30', 'Últimos 30 días'], ['todo', 'Todo']]) + '</div>';
+  if (!L.length) return h + '<div class="card empty">No hay movimientos con esos filtros.</div></div>';
+  let dia = '', cuerpo = '';
+  L.slice(0, actLim).forEach(e => {
+    const d = diaTxt(e.fecha);
+    if (d !== dia) { if (dia) cuerpo += '</div>'; cuerpo += '<div class="act-dia">' + esc(d) + '</div><div class="card pad tl act-tl">'; dia = d; }
+    const t = e.temaId ? tema(e.temaId) : null;
+    cuerpo += '<div class="act-it">' + (t ? '<button class="act-tema" data-act="tema" data-id="' + t.id + '">' + ic('nTema') + esc(codTxt(codTema(t)) + t.nombre) + '</button>'
+      : '<div class="act-tema sin">' + ic(e.tipo === 'base' ? 'flag' : 'nPlan') + esc(e.tipo === 'base' ? 'Línea base del proyecto' : e.entidad === 'proyecto' ? 'Proyecto' : e.entidad === 'plan' ? 'Plan' : 'Estructura') + '</div>') + teHtml(e) + '</div>';
+  });
+  h += cuerpo + '</div>';
+  if (L.length > actLim) h += '<div class="center" style="margin:14px 0"><button class="btn" data-act="actMas">Mostrar más (' + (L.length - actLim) + ')</button></div>';
+  return h + '</div>';
+}
+
+/* =====================================================================
    Formularios del administrador (estructura)
    ===================================================================== */
 function formBase(titulo, cuerpo, idForm, extraBtns) {
@@ -1403,6 +1793,7 @@ function teHtml(e) {
   else if (e.tipo === 'tarea') x = '<div class="x">Registró una tarea ' + chipEstado(estTarea(e.despues)) + '</div><div class="ob">' + esc(e.texto) + '</div>';
   else if (e.tipo === 'adjunto') x = e.campo === 'vinculo' ? '<div class="x">Agregó un vínculo: <a href="' + esc(hrefSeguro(e.despues)) + '" target="_blank" rel="noopener"><b>' + esc(e.texto) + '</b></a></div>' : '<div class="x">Subió un adjunto: <b>' + esc(e.texto) + '</b></div>';
   else if (e.tipo === 'alta') x = '<div class="x">' + esc(e.texto) + '</div>';
+  else if (e.tipo === 'base') x = '<div class="x"><b>' + esc(e.texto) + '</b></div>';
   else {
     const ta = e.entidad === 'tarea' ? tarea(e.entidadId) : null, ad = e.entidad === 'adjunto' ? adjunto(e.entidadId) : null;
     const pref = ta ? 'Tarea «' + esc(ta.descripcion.slice(0, 60)) + '» · ' : ad ? (ad.tipo === 'vinculo' ? 'Vínculo «' : 'Adjunto «') + esc(ad.nombre) + '» · ' : '';
@@ -1557,6 +1948,7 @@ function formTarea(temaId, tareaId) {
    ===================================================================== */
 document.addEventListener('click', e => {
   if (Date.now() - suprimirClick < 150) { e.preventDefault(); return; }   // v1.2.0: el clic que sigue a un arrastre no abre nada
+  if (S.navMas && !e.target.closest('#nav')) { S.navMas = false; renderNav(); }   // v1.3.0: cerrar el menú "Más"
   const b = e.target.closest('[data-act]'); if (!b) return;
   const act = b.dataset.act, id = b.dataset.id;
   switch (act) {
@@ -1584,6 +1976,15 @@ document.addEventListener('click', e => {
     case 'editTarea': formTarea(null, id); break;
     case 'volverTema': openTema(id); break;
     case 'vinculo': formVinculo(id); break;
+    case 'lapiz': if (window.Lapiz) Lapiz.alternar(); break;
+    case 'navMas': S.navMas = !S.navMas; renderNav(); break;
+    case 'gtAprobar': aprobarBase(); break;
+    case 'gtAprobarOk': { const pr = proyectoActual(); closeModal(); if (pr && isAdmin()) { encolar('base', pr.id, { accion: 'aprobar' }, 'Línea base de ' + pr.nombre); toast('Línea base v' + pr.lb + ' aprobada'); } break; }
+    case 'gtEscala': S.gantt.escala = b.dataset.v; guardarGt(); gtPrimera = true; render(); break;
+    case 'gtHoy': gtIrHoy(true); break;
+    case 'gtTog': { const c = new Set(S.gantt.cerrados); if (c.has(id)) c.delete(id); else c.add(id); S.gantt.cerrados = Array.from(c); guardarGt(); render(); break; }
+    case 'actMas': actLim += 150; render(); break;
+    case 'resumen': copiarTexto(textoResumen(b.dataset.v)).then(okc => { toast(okc ? (b.dataset.v === 'wa' ? 'Copiado para WhatsApp' : 'Copiado para correo') : 'No se pudo copiar', okc ? '' : 'error'); if (okc) { b.classList.add('hecho'); setTimeout(() => b.classList.remove('hecho'), 1500); } }); break;
     case 'pzSacar': S.pz.items = S.pz.items.filter(x => x.id !== id); render(); break;
     case 'pzBorrar': if (S.pz.items.length && confirm('¿Borrar la pizarra? Se sacan todos los temas (no se toca ningún dato).')) { S.pz.items = []; render(); toast('Pizarra borrada'); } break;
     case 'pzBand': S.pz.cerrada = !S.pz.cerrada; render(); break;
@@ -1626,6 +2027,9 @@ document.addEventListener('change', e => {
   else if (e.target.dataset.tb) {                                           // v1.2.0: filtros del Tablero y de la Pizarra
     const k = e.target.dataset.tb, v = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
     if (k === 'pzPlan') { S.pz.plan = v; S.pz.eje = ''; }
+    else if (k === 'gtPlan') { S.gantt.plan = v; guardarGt(); }
+    else if (k === 'dashPlan') { S.dash.plan = v; store.set('dash', S.dash); }
+    else if (k.startsWith('act')) { S.act[k.slice(3).toLowerCase()] = v; actLim = 150; guardarAct(); }
     else if (k === 'pzEje') S.pz.eje = v;
     else { S.tb[k] = v; if (k === 'plan') S.tb.eje = ''; guardarTb(); }
     render();
@@ -1656,6 +2060,14 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#btnMe').onclick = abrirCuenta;
   $('#sync').onclick = abrirPanelSync;
   $('#btnUpd').onclick = () => actualizarVersion($('#btnUpd'));
+  $('#btnLapiz').innerHTML = ic('pen') + '<span>Lápiz</span>';
+  if (window.Lapiz) Lapiz.init({                                            // v1.3.0: Lápiz Global v3.0.0 (lapiz.js)
+    boton: '#btnLapiz',
+    archivo: () => 'miplan_' + S.view + '_' + ((proyectoActual() || {}).nombre || ''),
+    aviso: m => toast(m),
+    alCambiar: () => document.querySelectorAll('[data-act="lapiz"]').forEach(x => x.classList.toggle('lpz-on', Lapiz.abierto()))
+  });
+  if (MQ_ABAJO.addEventListener) MQ_ABAJO.addEventListener('change', () => { if (appVisible()) renderNav(); });
   let rzT = null;
   window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { if (appVisible() && S.view === 'pizarra') layoutPizarra(); }, 120); });
   if (MQ_CEL.addEventListener) MQ_CEL.addEventListener('change', () => { if (appVisible()) render(); });
