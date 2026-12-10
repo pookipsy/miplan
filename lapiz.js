@@ -1,5 +1,5 @@
 /*!
- * Lápiz Global v3.0.0 (10-dic-2026) — módulo genérico para anotar sobre la pantalla de cualquier PWA del stack.
+ * Lápiz Global v3.0.1 (10-dic-2026) — módulo genérico para anotar sobre la pantalla de cualquier PWA del stack.
  * Base: Lápiz Global v2.2 de Vale Digital v15.2.9 (de ClimaObra v17.0.4 / PreKOM v9.1.1).
  *
  * Un solo archivo: trae su estilo, el lienzo, la barra y los íconos. No necesita Tabler ni fuentes.
@@ -18,7 +18,7 @@
  *
  * FUNCIONES:
  *   Lapiz.abrir() · Lapiz.cerrar() · Lapiz.alternar() · Lapiz.borrar() · Lapiz.capturar()
- *   Lapiz.abierto()  → true/false · Lapiz.version
+ *   Lapiz.abierto()  → true/false · Lapiz.capturando() → true/false · Lapiz.version
  *
  * COMPORTAMIENTO (igual que v2.2):
  *   · Trazo libre, línea, rectángulo y círculo · 6 colores · 3 grosores · barra que se arrastra desde ⠿.
@@ -26,6 +26,9 @@
  *   · Cámara: captura la pestaña con las marcas (pide permiso al navegador) y descarga un PNG. Durante la captura
  *     la barra se oculta y el cambio de tamaño de la ventana (barra "compartiendo pestaña") NO borra lo dibujado.
  *   · Si la página crece mientras está abierto, el lienzo se agranda y conserva lo dibujado.
+ * NUEVO en v3.0.1:
+ *   · Mientras captura, <html> recibe la clase "lpz-capturando" y Lapiz.capturando() devuelve true. Sirve para que la app
+ *     no cambie la pantalla cuando el navegador sale solo de pantalla completa al abrir la ventana de compartir.
  * NUEVO en v3.0.0:
  *   · Genérico (sin depender de la app), íconos propios, botones accesibles con teclado.
  *   · Trazo nítido en pantallas de alta densidad (hasta 2x).
@@ -35,7 +38,7 @@
   'use strict';
   if (global.Lapiz && global.Lapiz.version) return;   // ya cargado
 
-  const VERSION = '3.0.0';
+  const VERSION = '3.0.1';
   const COLORES = [['#ef4444', 'Rojo'], ['#f97316', 'Naranja'], ['#eab308', 'Amarillo'], ['#22c55e', 'Verde'], ['#38bdf8', 'Celeste'], ['#ffffff', 'Blanco']];
   const GROSORES = [2, 4, 8];
   const CEL_MQ = '(max-width: 560px), (pointer: coarse) and (max-height: 560px)';
@@ -287,6 +290,7 @@
     if (!md || !md.getDisplayMedia) { avisar('Este navegador no permite capturar la pantalla'); return; }
     let stream = null;
     st.capturando = true;
+    document.documentElement.classList.add('lpz-capturando');      // v3.0.1: la app puede no tocar la pantalla mientras tanto
     if (bar) bar.style.visibility = 'hidden';
     try {
       await new Promise(r => requestAnimationFrame(() => r()));
@@ -311,6 +315,7 @@
       else { avisar('No se pudo capturar: ' + (err && err.message ? err.message : err)); console.error('[Lápiz] captura', err); }
     } finally {
       st.capturando = false;
+      document.documentElement.classList.remove('lpz-capturando');
       if (bar) bar.style.visibility = '';
     }
   }
@@ -323,5 +328,5 @@
     return global.Lapiz;
   }
 
-  global.Lapiz = { version: VERSION, init, abrir, cerrar, alternar, borrar: () => { if (st.abierto) borrar(); }, capturar, abierto: () => st.abierto };
+  global.Lapiz = { version: VERSION, init, abrir, cerrar, alternar, borrar: () => { if (st.abierto) borrar(); }, capturar, abierto: () => st.abierto, capturando: () => st.capturando };
 })(window);

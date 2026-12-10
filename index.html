@@ -6,7 +6,7 @@
 <title>MiPlan</title>
 <meta name="description" content="MiPlan — seguimiento de planes anuales">
 <meta name="theme-color" content="#26262a">
-<!-- MiPlan v1.3.0 -->
+<!-- MiPlan v1.3.1 -->
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -268,13 +268,22 @@ a.mini-btn{text-decoration:none}
 .gt-lbl .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gt-lbl .av{width:22px;height:22px;font-size:.6rem;flex:none}
 .gt-lbl .chip{font-size:.66rem;padding:1px 6px;flex:none}
-.gt-row.gt .gt-lbl .nm{cursor:pointer}
-.gt-row.gt .gt-lbl .nm:hover{color:var(--accent-strong);text-decoration:underline}
-.gt-row.gt.late .gt-lbl .nm{color:var(--bad)}
+.gt-row.gtt .gt-lbl .nm{cursor:pointer}
+.gt-row.gtt .gt-lbl .nm:hover{color:var(--accent-strong);text-decoration:underline}
+.gt-row.gtt.late .gt-lbl .nm{color:var(--bad)}
 .gt-row.gp{background:var(--surface-2)}
 .gt-row.gp .gt-lbl{background:var(--surface-2);font-weight:700}
 .gt-row.ge .gt-lbl{font-weight:600;padding-left:20px}
-.gt-row.gt .gt-lbl{padding-left:34px}
+.gt-row.gtt .gt-lbl{padding-left:34px}
+.gt-row.gta{min-height:28px}
+.gt-row.gta .gt-lbl{padding-left:62px;font-size:.78rem;color:var(--muted)}
+.gt-row.gta .gt-lbl .fe{flex:none;font-weight:700;font-size:.72rem}
+.gt-row.gta .gt-lbl .nm{cursor:pointer;color:var(--text)}
+.gt-row.gta .gt-lbl .nm:hover{color:var(--accent-strong);text-decoration:underline}
+.gt-est{width:9px;height:9px;border-radius:50%;flex:none}
+.gt-lbl .tog-x{width:20px;flex:none}
+.gt-rombo{position:absolute;top:9px;width:10px;height:10px;margin-left:-5px;transform:rotate(45deg);border:1.5px solid var(--surface);box-shadow:0 0 0 1px rgba(0,0,0,.18);cursor:pointer;z-index:3}
+.gt-rombo:hover{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
 .gt-lbl .tog{border:0;background:transparent;padding:0;width:20px;height:20px;display:grid;place-items:center;color:var(--muted);flex:none}
 .gt-lbl .tog svg{width:15px;height:15px}
 .gt-trk{position:relative;flex:none}
@@ -332,6 +341,9 @@ a.mini-btn{text-decoration:none}
 .share-b b{display:block;font-size:1rem}
 .share-b small{display:block;color:var(--muted);font-size:.78rem;margin-top:2px;line-height:1.35}
 .share-b.hecho{border-color:var(--ok)}
+.share-col{display:flex;flex-direction:column;gap:8px}
+.share-col .share-b{flex:1}
+.share-asunto{align-self:flex-end}
 
 /* ===================== v1.3.0 · Actividad ===================== */
 .act-dia{font-size:.75rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:18px 4px 8px}
@@ -497,8 +509,14 @@ body.pz-full .pz-salir{display:inline-flex}
 <script>
 'use strict';
 /* =====================================================================
-   MiPlan — PWA de seguimiento de planes anuales · v1.3.0 · 10-dic-2026
+   MiPlan — PWA de seguimiento de planes anuales · v1.3.1 · 10-dic-2026
    Backend: MiPlan_v1.3.0.gs (GAS Web App). Base: Tilde v1.1.0 (local-first).
+   v1.3.1 (correcciones de la prueba real):
+           · Correo con formato (HTML: títulos, colores, semáforo, tablita y listas; texto plano de respaldo) y botón "Copiar asunto".
+           · Captura del Lápiz en pantalla completa: la vista sin menús se mantiene mientras captura (Lápiz v3.0.1).
+           · Un solo botón Lápiz (encabezado; en pantalla completa, el flotante).
+           · Gantt: las filas de tema ya no muestran barra de desplazamiento ni borde (clase repetida con el contenedor).
+           · Gantt: cada Tema se pliega (arranca plegado); desplegado muestra sus tareas con sangría y un rombo en la fecha.
    v1.3.0 (etapa 2, segunda parte):
            · Gantt (solo para ver): Plan › Eje plegables, barra con avance, línea base, hoy, tareas como puntos,
              escala semanas/meses. El administrador aprueba / re-aprueba la línea base (op 'base', viaja por la cola).
@@ -526,7 +544,7 @@ body.pz-full .pz-salir{display:inline-flex}
    ===================================================================== */
 const CONFIG = {
   APP_NAME: 'MiPlan',                // parametrizable
-  APP_VERSION: '1.3.0',
+  APP_VERSION: '1.3.1',
   MAX_ADJUNTO_MB: 10,
   GAS_URL: 'https://script.google.com/macros/s/AKfycbym3WtpGwqZnN5bXdj7rpTfsKm_XRKBJDRLa-QfIMuWBvFMuHf9Jv8sOYH5EQR7WVFR/exec',
   LS: 'miplan_',
@@ -567,7 +585,8 @@ const ICONS = {
   dash: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
   act: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
   pen: '<path d="M4 20h4L19 9a2.8 2.8 0 00-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
-  more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>'
+  more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/>'
 };
 function ic(n) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + ICONS[n] + '</svg>'; }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
@@ -1296,7 +1315,6 @@ function viewPizarra() {
     .sort((a, b) => codTema(a).localeCompare(codTema(b), undefined, { numeric: true }));
   h += '<div class="pz-top"><h1 class="title">Pizarra</h1><span class="cnt">' + puestas.length + ' en la pizarra</span>' +
     '<span class="nota-tmp">Para reuniones y videollamadas. No se guarda.</span><span class="grow"></span>' +
-    '<button class="btn sm" data-act="lapiz" title="Lápiz — anotar sobre la pizarra (Esc para salir)">' + ic('pen') + 'Lápiz</button>' +
     '<button class="btn sm" data-act="pzFull">' + ic('full') + 'Pantalla completa</button>' +
     '<button class="btn sm" data-act="pzBorrar"' + (puestas.length ? '' : ' disabled') + '>' + ic('eraser') + 'Borrar pizarra</button></div>';
   h += '<button class="btn sm pz-salir" data-act="pzFull">' + ic('x') + 'Salir de pantalla completa</button>';
@@ -1338,7 +1356,9 @@ async function pzPantallaCompleta() {
   } catch (e) { /* el navegador no lo permite: queda igual la vista sin menús */ }
   render();
 }
-document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('pz-full')) { document.body.classList.remove('pz-full'); if (appVisible()) render(); } });
+document.addEventListener('fullscreenchange', () => {
+  if (window.Lapiz && Lapiz.capturando && Lapiz.capturando()) return;      // v1.3.1: el navegador sale solo de pantalla completa al compartir; la vista sin menús se mantiene
+  if (!document.fullscreenElement && document.body.classList.contains('pz-full')) { document.body.classList.remove('pz-full'); if (appVisible()) render(); } });
 
 /* =====================================================================
    v1.2.0 · ARRASTRE (Tablero y Pizarra). Pointer events: mouse, lápiz y dedo.
@@ -1456,7 +1476,7 @@ function arrSoltar() {
    v1.3.0 · GANTT (solo para ver). Barras de Tema con avance, línea base, hoy y tareas como puntos.
    El administrador aprueba / re-aprueba la línea base desde acá.
    ===================================================================== */
-S.gantt = Object.assign({ plan: '', escala: 'sem', cerrados: [] }, store.get('gantt', {}));
+S.gantt = Object.assign({ plan: '', escala: 'sem', cerrados: [] }, store.get('gantt', {}), { abiertos: [] });   // temas desplegados: solo en la sesión
 let gtPrimera = true;                                     // primera vez en la sesión: el Gantt se ubica en "hoy"
 function guardarGt() { store.set('gantt', { plan: S.gantt.plan, escala: S.gantt.escala, cerrados: S.gantt.cerrados }); }
 const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
@@ -1503,7 +1523,7 @@ function viewGantt() {
     for (let l = new Date(l0); l <= d1; l.setDate(l.getDate() + 7)) semanas += '<div class="gt-sem" style="left:' + x(ymd(l)) + 'px">' + l.getDate() + '</div>';
   }
   const fondo = g.escala === 'sem' ? 'background-size:' + (7 * ppd) + 'px 100%;background-position:' + x(lunes0) + 'px 0' : '';
-  const ced = new Set(g.cerrados);
+  const ced = new Set(g.cerrados), abiertos = new Set(g.abiertos || []);   // v1.3.1: los temas arrancan plegados
   const barraGrupo = L => {
     if (!L.length) return '';
     let a = L[0].inicio, b = L[0].fin; L.forEach(t => { if (t.inicio < a) a = t.inicio; if (t.fin > b) b = t.fin; });
@@ -1531,8 +1551,17 @@ function viewGantt() {
         const trk = (pr.lb && t.baseInicio && !t.agregado ? '<div class="gt-base" style="left:' + x(t.baseInicio) + 'px;width:' + Math.max(3, (dias(t.baseInicio, t.baseFin) + 1) * ppd) + 'px"></div>' : '') +
           '<div class="gt-bar' + (at ? ' late' : '') + '" data-act="tema" data-id="' + t.id + '" title="' + tit + '" style="left:' + x(t.inicio) + 'px;width:' + Math.max(4, (dias(t.inicio, t.fin) + 1) * ppd) + 'px;--c:' + col + '"><span style="width:' + av + '%"></span></div>' +
           '<span class="gt-pc" style="left:' + (x(t.fin) + ppd + 6) + 'px">' + av + '%</span>' + dots;
-        filas += fila('gt' + (at ? ' late' : ''), '<span class="nm" data-act="tema" data-id="' + t.id + '" role="button" tabindex="0" title="' + esc(t.nombre) + '">' + codTxt(codTema(t)) + esc(t.nombre) + '</span>' +
-          (t.agregado ? '<span class="chip">agregado</span>' : '') + avatar(t.asignado), trk);
+        const tars = tareasDe(t.id).filter(y => y.activo).sort((a, b) => a.fecha.localeCompare(b.fecha) || String(a.fechaCarga).localeCompare(String(b.fechaCarga)));
+        const abierto = abiertos.has(t.id);
+        filas += fila('gtt' + (at ? ' late' : ''), (tars.length ? '<button class="tog" data-act="gtTema" data-id="' + t.id + '" aria-label="Ver u ocultar las tareas">' + ic(abierto ? 'down' : 'chev') + '</button>' : '<span class="tog-x"></span>') +
+          '<span class="nm" data-act="tema" data-id="' + t.id + '" role="button" tabindex="0" title="' + esc(t.nombre) + '">' + codTxt(codTema(t)) + esc(t.nombre) + '</span>' +
+          (tars.length ? '<span class="chip" title="Tareas">' + tars.length + '</span>' : '') + (t.agregado ? '<span class="chip">agregado</span>' : '') + avatar(t.asignado), abierto ? trk.replace(/<i class="gt-dot"[^>]*><\/i>/g, '') : trk);
+        if (abierto) tars.forEach(y => {                                     // v1.3.1: tareas con sangría, rombo en su fecha
+          const et = estTarea(y.estado), c = colorCss(et.color);
+          filas += fila('gta', '<span class="fe">' + fmtDM(y.fecha) + '</span><span class="nm" data-act="gtTarea" data-id="' + y.id + '" role="button" tabindex="0" title="' + esc(y.descripcion) + '">' + esc(y.descripcion) + '</span>' +
+            '<i class="gt-est" style="background:' + c + '" title="' + esc(et.estado) + '"></i>',
+            '<i class="gt-rombo" data-act="gtTarea" data-id="' + y.id + '" style="left:' + (x(y.fecha) + ppd / 2) + 'px;background:' + c + '" title="' + esc(fmtD(y.fecha) + ' · ' + et.estado + ' · ' + y.descripcion.slice(0, 80)) + '"></i>');
+        });
       });
     });
   });
@@ -1606,7 +1635,8 @@ function viewDashboard() {
     '<div class="dsh-at" role="button" tabindex="0" data-act="tema" data-id="' + t.id + '">' + avatar(t.asignado) + '<div class="grow"><div class="nm">' + codTxt(codTema(t)) + esc(t.nombre) + '</div><div class="small muted">' + esc(nombreDe(t.asignado)) + ' · ' + esc(motivoAtraso(t)) + '</div></div><b>' + avanceT(t) + '%</b></div>').join('')
     : '<div class="empty small">No hay temas atrasados.</div>') + '</div>';
   h += '<div class="sec">Copiar resumen</div><div class="share"><button class="share-b wa" data-act="resumen" data-v="wa"><span class="si">' + ICON_WA + '</span><span><b>WhatsApp</b><small>Copia el resumen con formato para pegar en un chat o grupo</small></span></button>' +
-    '<button class="share-b ml" data-act="resumen" data-v="mail"><span class="si">' + ICON_MAIL + '</span><span><b>Correo</b><small>Copia el asunto y el texto para pegar en un mail</small></span></button></div>';
+    '<div class="share-col"><button class="share-b ml" data-act="resumen" data-v="mail"><span class="si">' + ICON_MAIL + '</span><span><b>Correo</b><small>Copia el resumen con formato para pegar en el cuerpo del mail</small></span></button>' +
+      '<button class="btn sm share-asunto" data-act="resumen" data-v="asunto">' + ic('copy') + 'Copiar asunto</button></div></div>';
   return h + '</div>';
 }
 function textoResumen(tipo) {
@@ -1614,8 +1644,8 @@ function textoResumen(tipo) {
   const d = dashDatos(pr), wa = tipo === 'wa', sem = { ok: '🟢', warn: '🟡', bad: '🔴' }[semCls(d.dv)];
   const b = s => wa ? '*' + s + '*' : s, it = s => wa ? '_' + s + '_' : s, li = wa ? '• ' : '- ';
   const titulo = 'MiPlan · ' + d.nombre;
+  if (tipo === 'asunto') return titulo + ' · ' + fmtD(hoyStr());
   const L = [];
-  if (!wa) L.push('Asunto: ' + titulo + ' · ' + fmtD(hoyStr()), '');
   L.push(b(titulo), it('Resumen al ' + fmtD(hoyStr()) + (pr.lb ? ' · línea base v' + pr.lb : '')), '');
   L.push((wa ? sem + ' ' : '') + b('Avance real:') + ' ' + r0(d.re) + '% · ' + b('planificado:') + ' ' + r0(d.pn) + '% · ' + b('desvío:') + ' ' + dvTxt(d.dv) + (wa ? '' : ' (' + { ok: 'en término', warn: 'atención', bad: 'atrasado' }[semCls(d.dv)] + ')'), '');
   L.push(b('Temas atrasados (' + d.atr.length + ')'));
@@ -1626,6 +1656,37 @@ function textoResumen(tipo) {
   if (d.terminadas.length > 30) L.push(li + 'y ' + (d.terminadas.length - 30) + ' más');
   return L.join('\n');
 }
+/* v1.3.1 · cuerpo del correo con formato (HTML con estilos en línea: Gmail y Outlook los respetan al pegar) */
+function htmlResumen() {
+  const pr = proyectoActual(); if (!pr) return '';
+  const d = dashDatos(pr), sc = semCls(d.dv);
+  const SEM = { ok: ['#16a34a', 'En término'], warn: ['#d97706', 'Atención'], bad: ['#dc2626', 'Atrasado'] }[sc];
+  const F = 'font-family:Arial,Helvetica,sans-serif;', A = '#7f62cc', G = '#26262a', M = '#6b6560', B = '#e8e0d4';
+  const celda = (t, v, extra) => '<td style="' + F + 'padding:12px 14px;border:1px solid ' + B + ';background:#fbf8f3;width:33%"><div style="font-size:11px;color:' + M + ';text-transform:uppercase;letter-spacing:.5px">' + t + '</div><div style="font-size:24px;font-weight:bold;color:' + (extra || G) + ';margin-top:2px">' + v + '</div></td>';
+  const tit = (ico, t) => '<h3 style="' + F + 'font-size:15px;color:' + A + ';margin:20px 0 6px;border-bottom:2px solid ' + B + ';padding-bottom:4px">' + ico + ' ' + esc(t) + '</h3>';
+  const li = h => '<li style="' + F + 'font-size:14px;color:' + G + ';margin:4px 0">' + h + '</li>';
+  let h = '<div style="' + F + 'color:' + G + ';max-width:640px">' +
+    '<div style="background:' + A + ';color:#ffffff;padding:16px 18px;border-radius:10px 10px 0 0"><div style="' + F + 'font-size:19px;font-weight:bold">📋 MiPlan · ' + esc(d.nombre) + '</div>' +
+    '<div style="' + F + 'font-size:13px;color:#ece6fa;margin-top:3px">Resumen al ' + fmtD(hoyStr()) + ' · ' + esc(pr.nombre) + (pr.lb ? ' · línea base v' + esc(pr.lb) : '') + '</div></div>' +
+    '<table cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%"><tr>' + celda('Avance real', r0(d.re) + '%') + celda('Planificado a hoy', r0(d.pn) + '%') +
+    celda('Desvío', '<span style="color:' + SEM[0] + '">●</span> ' + dvTxt(d.dv), SEM[0]) + '</tr></table>' +
+    '<div style="' + F + 'font-size:13px;color:' + SEM[0] + ';font-weight:bold;margin:8px 2px 0">' + SEM[1] + '</div>';
+  h += tit('⚠️', 'Temas atrasados (' + d.atr.length + ')') + (d.atr.length ? '<ul style="margin:0;padding-left:20px">' + d.atr.map(t => li('<b>' + esc(codTxt(codTema(t)) + t.nombre) + '</b> — ' + esc(nombreDe(t.asignado)) + ' <span style="color:' + M + '">(' + esc(motivoAtraso(t)) + ')</span>')).join('') + '</ul>'
+    : '<p style="' + F + 'font-size:14px;color:#16a34a;margin:4px 0">✅ Ninguno</p>');
+  h += tit('✔️', 'Tareas terminadas en los últimos 7 días (' + d.terminadas.length + ')') + (d.terminadas.length ? '<ul style="margin:0;padding-left:20px">' + d.terminadas.slice(0, 30).map(y => li('<b>' + fmtDM(y.fecha) + '</b> · ' + esc(y.descripcion.replace(/\s+/g, ' ').slice(0, 120)) + ' <span style="color:' + M + '">— ' + esc(tema(y.temaId).nombre) + '</span>')).join('') +
+      (d.terminadas.length > 30 ? li('y ' + (d.terminadas.length - 30) + ' más') : '') + '</ul>'
+    : '<p style="' + F + 'font-size:14px;color:' + M + ';margin:4px 0">Ninguna</p>');
+  h += '<p style="' + F + 'font-size:11px;color:' + M + ';margin:22px 0 0;border-top:1px solid ' + B + ';padding-top:8px">Generado con MiPlan</p></div>';
+  return h;
+}
+async function copiarHtml(html, txt) {
+  try {
+    if (!window.ClipboardItem || !navigator.clipboard.write) throw new Error('sin html');
+    await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([txt], { type: 'text/plain' }) })]);
+    return true;
+  } catch (e) { return copiarTexto(txt); }                                    // donde no se puede con formato, va el texto plano
+}
+
 async function copiarTexto(txt) {
   try { await navigator.clipboard.writeText(txt); return true; } catch (e) {
     const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
@@ -1982,9 +2043,11 @@ document.addEventListener('click', e => {
     case 'gtAprobarOk': { const pr = proyectoActual(); closeModal(); if (pr && isAdmin()) { encolar('base', pr.id, { accion: 'aprobar' }, 'Línea base de ' + pr.nombre); toast('Línea base v' + pr.lb + ' aprobada'); } break; }
     case 'gtEscala': S.gantt.escala = b.dataset.v; guardarGt(); gtPrimera = true; render(); break;
     case 'gtHoy': gtIrHoy(true); break;
+    case 'gtTema': { const a = new Set(S.gantt.abiertos); if (a.has(id)) a.delete(id); else a.add(id); S.gantt.abiertos = Array.from(a); render(); break; }
+    case 'gtTarea': { const y = tarea(id); if (!y) break; if (canTareaEstado(y)) formTarea(null, id); else openTema(y.temaId); break; }
     case 'gtTog': { const c = new Set(S.gantt.cerrados); if (c.has(id)) c.delete(id); else c.add(id); S.gantt.cerrados = Array.from(c); guardarGt(); render(); break; }
     case 'actMas': actLim += 150; render(); break;
-    case 'resumen': copiarTexto(textoResumen(b.dataset.v)).then(okc => { toast(okc ? (b.dataset.v === 'wa' ? 'Copiado para WhatsApp' : 'Copiado para correo') : 'No se pudo copiar', okc ? '' : 'error'); if (okc) { b.classList.add('hecho'); setTimeout(() => b.classList.remove('hecho'), 1500); } }); break;
+    case 'resumen': (b.dataset.v === 'mail' ? copiarHtml(htmlResumen(), textoResumen('mail')) : copiarTexto(textoResumen(b.dataset.v))).then(okc => { toast(okc ? ({ wa: 'Copiado para WhatsApp', mail: 'Copiado para correo (con formato)', asunto: 'Asunto copiado' }[b.dataset.v]) : 'No se pudo copiar', okc ? '' : 'error'); if (okc) { b.classList.add('hecho'); setTimeout(() => b.classList.remove('hecho'), 1500); } }); break;
     case 'pzSacar': S.pz.items = S.pz.items.filter(x => x.id !== id); render(); break;
     case 'pzBorrar': if (S.pz.items.length && confirm('¿Borrar la pizarra? Se sacan todos los temas (no se toca ningún dato).')) { S.pz.items = []; render(); toast('Pizarra borrada'); } break;
     case 'pzBand': S.pz.cerrada = !S.pz.cerrada; render(); break;
