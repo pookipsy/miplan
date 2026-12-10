@@ -6,7 +6,7 @@
 <title>MiPlan</title>
 <meta name="description" content="MiPlan — seguimiento de planes anuales">
 <meta name="theme-color" content="#26262a">
-<!-- MiPlan v1.3.1 -->
+<!-- MiPlan v1.4.0 -->
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -276,7 +276,7 @@ a.mini-btn{text-decoration:none}
 .gt-row.ge .gt-lbl{font-weight:600;padding-left:20px}
 .gt-row.gtt .gt-lbl{padding-left:34px}
 .gt-row.gta{min-height:28px}
-.gt-row.gta .gt-lbl{padding-left:62px;font-size:.78rem;color:var(--muted)}
+.gt-row.gta .gt-lbl{padding-left:92px;font-size:.78rem;color:var(--muted)}
 .gt-row.gta .gt-lbl .fe{flex:none;font-weight:700;font-size:.72rem}
 .gt-row.gta .gt-lbl .nm{cursor:pointer;color:var(--text)}
 .gt-row.gta .gt-lbl .nm:hover{color:var(--accent-strong);text-decoration:underline}
@@ -366,8 +366,6 @@ button.act-tema:hover{text-decoration:underline}
 .hdr-lapiz:hover{background:rgba(255,255,255,.1)}
 .hdr-lapiz.lpz-on{background:#ef4444;border-color:#ef4444;color:#fff}
 .btn.lpz-on{background:#ef4444;border-color:#ef4444;color:#fff}
-.pz-lapiz-flot{display:none;position:fixed;top:14px;right:250px;z-index:40}
-body.pz-full .pz-lapiz-flot{display:inline-flex}
 @media (max-width:560px),(pointer:coarse) and (max-height:560px){.hdr-lapiz{display:none!important}}
 
 /* ===================== v1.2.0 · Tablero ===================== */
@@ -418,11 +416,36 @@ body.arrastrando .tb{scroll-snap-type:none!important;scroll-behavior:auto}   /* 
 .pz-top .cnt{font-size:.78rem;font-weight:700;background:var(--accent-soft);color:var(--accent-strong);border-radius:99px;padding:3px 10px}
 .pz-top .nota-tmp{font-size:.8rem;color:var(--muted)}
 .pz-wrap{display:flex;gap:14px;height:calc(100vh - 160px);min-height:480px}
-body.pz-full .hdr,body.pz-full .nav,body.pz-full .upd-bar,body.pz-full .pz-top{display:none!important}
-body.pz-full main{padding:10px!important}
-body.pz-full .pz-wrap{height:calc(100vh - 20px)}
-.pz-salir{display:none;position:fixed;top:14px;right:14px;z-index:40}
-body.pz-full .pz-salir{display:inline-flex}
+.pz-wrap.fijo{flex:none}   /* v1.4.0: con el Lápiz abierto la pizarra no cambia de tamaño (las marcas no se corren) */
+/* ===================== v1.4.0 · Reuniones ===================== */
+.reu{display:flex;align-items:center;gap:12px;padding:10px 12px;border-top:1px solid var(--border);cursor:pointer}
+.reu:first-child{border-top:0}
+.reu:hover{background:var(--surface-2)}
+.reu.canc .nm{text-decoration:line-through;color:var(--muted)}
+.reu-f{flex:none;width:46px;height:50px;border-radius:12px;background:var(--accent-soft);color:var(--accent-strong);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.reu-f b{font-size:1.25rem}.reu-f span{font-size:.7rem;font-weight:700;text-transform:uppercase;margin-top:3px}
+.reu.canc .reu-f{background:var(--surface-2);color:var(--muted)}
+.reu .nm{font-weight:700;overflow-wrap:anywhere}.reu .s{font-size:.8rem;color:var(--muted);margin-top:2px}
+.reu-cal svg{width:14px;height:14px}
+.reu-desc{margin:0 0 6px;white-space:pre-wrap}
+.reu-parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.reu-p{display:flex;gap:10px;align-items:center;min-width:0}.reu-p b{overflow-wrap:anywhere}
+.av.ext{background:var(--surface-2);color:var(--muted);border:1.5px dashed var(--border)}
+.reu-tema{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;border-top:1px solid var(--border);background:transparent;padding:10px 12px;color:var(--text);font-weight:600}
+.reu-tema:first-child{border-top:0}.reu-tema:hover{color:var(--accent-strong)}.reu-tema svg{width:16px;height:16px;flex:none}
+.reu-cks{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;max-height:220px;overflow:auto;border:1px solid var(--border);border-radius:12px;padding:8px}
+.reu-ck{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:10px;cursor:pointer;font-size:.88rem}
+.reu-ck:hover{background:var(--surface-2)}.reu-ck input{margin-top:3px;width:17px;height:17px;flex:none;accent-color:var(--accent)}
+.reu-ck small{display:block;color:var(--muted);font-size:.76rem;overflow-wrap:anywhere}
+.reu-add{display:grid;grid-template-columns:1.3fr 1fr auto;gap:8px;margin-top:8px}
+@media (max-width:560px){.reu-add{grid-template-columns:1fr}}
+.te.reunion .ico{background:color-mix(in srgb,#0b8043 16%,transparent);color:#0b8043}
+.te .lnk{border:0;background:none;padding:0;font:inherit;color:var(--accent-strong);font-weight:700;cursor:pointer;text-align:left}
+.ta-cal{border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin:0 0 12px}
+.ta-cal .f2{margin-top:8px}
+.ta-cal label svg,.mhead .chip svg{width:15px;height:15px;flex:none}
+.mhead .chip{display:inline-flex;align-items:center;gap:5px}
+.ta-cal-ic{display:inline-flex;color:#0b8043}.ta-cal-ic svg{width:14px;height:14px}
 .pz-band{flex:none;width:262px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);display:flex;flex-direction:column;overflow:hidden;transition:width .2s ease}
 .pz-band.cerrada{width:48px}
 .pz-band-cab{display:flex;align-items:center;gap:8px;padding:10px 10px 8px 12px;border-bottom:1px solid var(--border)}
@@ -509,8 +532,15 @@ body.pz-full .pz-salir{display:inline-flex}
 <script>
 'use strict';
 /* =====================================================================
-   MiPlan — PWA de seguimiento de planes anuales · v1.3.1 · 10-dic-2026
-   Backend: MiPlan_v1.3.0.gs (GAS Web App). Base: Tilde v1.1.0 (local-first).
+   MiPlan — PWA de seguimiento de planes anuales · v1.4.0 · 10-dic-2026
+   v1.4.0 (calendario):
+     - Vista Reuniones (en "Más" en el celular): las crea y edita el administrador; usuarios habilitados tildados,
+       externos con "+ Agregar participante" (quedan en contactos). Cancelar no borra el evento. Funciona sin conexión.
+     - Reuniones en el detalle del tema, su línea de tiempo y la Actividad (filtro "Reuniones").
+     - Tarea terminada: "Registrar en el calendario" (destildado) con hora y duración.
+     - Pizarra: se quitó "Pantalla completa"; con el Lápiz abierto la pizarra no se reacomoda.
+     - Gantt: más sangría en las tareas.
+   Backend: MiPlan_v1.4.0.gs (GAS Web App). Base: Tilde v1.1.0 (local-first).
    v1.3.1 (correcciones de la prueba real):
            · Correo con formato (HTML: títulos, colores, semáforo, tablita y listas; texto plano de respaldo) y botón "Copiar asunto".
            · Captura del Lápiz en pantalla completa: la vista sin menús se mantiene mientras captura (Lápiz v3.0.1).
@@ -544,7 +574,7 @@ body.pz-full .pz-salir{display:inline-flex}
    ===================================================================== */
 const CONFIG = {
   APP_NAME: 'MiPlan',                // parametrizable
-  APP_VERSION: '1.3.1',
+  APP_VERSION: '1.4.0',
   MAX_ADJUNTO_MB: 10,
   GAS_URL: 'https://script.google.com/macros/s/AKfycbym3WtpGwqZnN5bXdj7rpTfsKm_XRKBJDRLa-QfIMuWBvFMuHf9Jv8sOYH5EQR7WVFR/exec',
   LS: 'miplan_',
@@ -671,7 +701,7 @@ const esRevocada = r => r && r.motivo === 'sesion_invalida';
 /* =====================================================================
    Estado + copia local
    ===================================================================== */
-const vacio = () => ({ me: null, usuarios: [], catalogos: { ejes: [], areas: [], estadosTema: [], estadosTarea: [] }, proyectos: [], planes: [], planEjes: [], temas: [], tareas: [], adjuntos: [], historial: [] });
+const vacio = () => ({ me: null, usuarios: [], catalogos: { ejes: [], areas: [], estadosTema: [], estadosTarea: [] }, proyectos: [], planes: [], planEjes: [], temas: [], tareas: [], adjuntos: [], reuniones: [], contactos: [], historial: [] });
 const S = {
   data: store.get('data', null) || vacio(),
   view: 'mis', proyectoId: store.get('proyecto', ''),
@@ -755,7 +785,7 @@ const nextNum = arr => (arr.length ? Math.max(...arr.map(x => x.num || 0)) : 0) 
 /* =====================================================================
    Cambios: se aplican al instante en la copia local y se encolan para subir
    ===================================================================== */
-const COLS = { proyecto: 'proyectos', plan: 'planes', planEje: 'planEjes', tema: 'temas', tarea: 'tareas', adjunto: 'adjuntos' };
+const COLS = { proyecto: 'proyectos', plan: 'planes', planEje: 'planEjes', tema: 'temas', tarea: 'tareas', adjunto: 'adjuntos', reunion: 'reuniones', contacto: 'contactos' };
 const INMUT = ['proyectoId', 'planId', 'planEjeId', 'temaId', 'num'];
 function temaIdDeOp(D0, o) {
   if (o.entidad === 'tema') return o.id;
@@ -777,6 +807,21 @@ function applyOp(D0, o) {
     histLocal(D0, Object.assign(base, { id: o.opId + ':aprobar', temaId: '', tipo: 'base', campo: 'aprobar', antes: v > 1 ? 'v' + (v - 1) : '', despues: 'v' + v, texto: (v > 1 ? 'Re-aprobó la línea base: versión ' : 'Aprobó la línea base: versión ') + v }));
     return;
   }
+  if (o.entidad === 'contacto') {             // v1.4.0: participante externo recordado
+    const arr = D0.contactos || (D0.contactos = []), id = String(o.id).toLowerCase();
+    const c = arr.find(y => y.id === id);
+    if (c) Object.assign(c, o.campos); else arr.push(Object.assign({ id, nombre: '', ultimaReunion: '', activo: true }, o.campos));
+    return;
+  }
+  if (o.entidad === 'reunion') {              // v1.4.0
+    const arr = D0.reuniones || (D0.reuniones = []);
+    let r = arr.find(y => y.id === o.id);
+    const hr = (campo, temas, txt) => { const L = temas && temas.length ? temas : ['']; L.forEach(tid => histLocal(D0, Object.assign({}, base, { id: o.opId + ':' + campo + (tid ? ':' + tid : ''), temaId: tid, tipo: 'reunion', campo: campo + (tid ? ':' + tid : ''), despues: r.fecha + ' ' + r.hora, texto: txt + r.titulo }))); };
+    if (!r) { r = Object.assign({ id: o.id, estado: 'Programada', duracionMin: 60, lugar: '', descripcion: '', participantes: [], temas: [], eventoId: '' }, o.campos); arr.push(r); hr('reunion', r.temas, 'Reunión: '); return; }
+    Object.keys(o.campos).forEach(k => { if (k !== 'proyectoId') r[k] = o.campos[k]; });
+    if (o.campos.estado === 'Cancelada') hr('cancelada', r.temas, 'Canceló la reunión: ');
+    return;
+  }
   const arr = D0[COLS[o.entidad]] || (D0[COLS[o.entidad]] = []);
   let x = arr.find(y => y.id === o.id);
   if (!x && o.entidad === 'adjunto') {        // v1.2.0: el único adjunto que se crea por la cola es el vínculo
@@ -788,7 +833,7 @@ function applyOp(D0, o) {
   if (!x) {
     const def = { proyecto: { estado: 'Activo', lb: '' }, plan: { usaAreas: false, activo: true }, planEje: { activo: true },
       tema: { avance: 0, peso: 0, asignado: '', area: '', activo: true, estado: (D0.catalogos.estadosTema.find(e => e.activo) || { estado: 'Pendiente' }).estado },
-      tarea: { usuario: o.user, asignado: '', activo: true, fechaCarga: o.mod } }[o.entidad];
+      tarea: { usuario: o.user, asignado: '', activo: true, fechaCarga: o.mod, calendario: false, horaInicio: '', duracionMin: 0, eventoId: '' } }[o.entidad];
     x = Object.assign({ id: o.id }, def, o.campos);
     if (o.entidad === 'tema') {
       x.baseInicio = x.inicio; x.baseFin = x.fin;
@@ -821,6 +866,7 @@ function encolar(entidad, id, campos, desc, obs) {
   queue.push(o);
   persist(); render(); updSync();
   if (S.open && S.open.tipo === 'tema') openTema(S.open.id, true);
+  else if (S.open && S.open.tipo === 'reunion') openReunion(S.open.id, S.open.tema);   // v1.4.0
   scheduleFlush(300);
   return o;
 }
@@ -837,6 +883,7 @@ async function flush() {
     if (esRevocada(r)) { SY.flushing = false; SY.inflight = 0; revocar(); return; }
     if (!r.ok) throw netError(r.error || 'Error del servidor');
     const enviados = queue.splice(0, ops.length);
+    if (r.calendario && r.calendario.errores && r.calendario.errores.length) toast('Calendario: ' + r.calendario.errores[0], 'error');   // v1.4.0: el cambio se guardó igual
     (r.resultados || []).forEach(x => {
       if (x.ok) return;
       const o = enviados.find(e => e.opId === x.opId);
@@ -864,11 +911,11 @@ async function pull(manual) {
     const r = await http('GET', { action: 'sync', email: ses.email, token: ses.token });
     if (esRevocada(r)) { SY.pulling = false; revocar(); return false; }
     if (!r.ok) throw netError(r.error || 'Error del servidor');
-    const D0 = { me: r.me, usuarios: r.usuarios || [], catalogos: r.catalogos || vacio().catalogos, proyectos: r.proyectos || [], planes: r.planes || [], planEjes: r.planEjes || [], temas: r.temas || [], tareas: r.tareas || [], adjuntos: r.adjuntos || [], historial: r.historial || [] };
+    const D0 = { me: r.me, usuarios: r.usuarios || [], catalogos: r.catalogos || vacio().catalogos, proyectos: r.proyectos || [], planes: r.planes || [], planEjes: r.planEjes || [], temas: r.temas || [], tareas: r.tareas || [], adjuntos: r.adjuntos || [], reuniones: r.reuniones || [], contactos: r.contactos || [], historial: r.historial || [] };
     queue.forEach(o => applyOp(D0, o));                 // lo pendiente del dispositivo manda sobre lo del Sheet
     S.data = D0; lastSync = new Date().toISOString(); SY.lastError = ''; SY.fallas = 0;
     persist(); ok = true;
-    if (appVisible()) { renderSafe(); updMe(); }
+    if (appVisible()) { renderSafe(); updMe(); if (S.open && S.open.tipo === 'reunion') openReunion(S.open.id, S.open.tema); }   // v1.4.0: el detalle muestra si ya está en el calendario
   } catch (e) {
     SY.lastError = e.message || 'Sin conexión';
     if (manual) toast('No se pudo actualizar: ' + SY.lastError, 'error');
@@ -1064,7 +1111,7 @@ function abrirCuenta() {
    Navegación
    ===================================================================== */
 const VIEWS = [{ id: 'mis', label: 'Mis temas', ic: 'mis' }, { id: 'plan', label: 'Plan', ic: 'plan' }, { id: 'tablero', label: 'Tablero', ic: 'board' },
-  { id: 'gantt', label: 'Gantt', ic: 'gantt' }, { id: 'dashboard', label: 'Dashboard', ic: 'dash' }, { id: 'actividad', label: 'Actividad', ic: 'act' },
+  { id: 'gantt', label: 'Gantt', ic: 'gantt' }, { id: 'dashboard', label: 'Dashboard', ic: 'dash' }, { id: 'reuniones', label: 'Reuniones', ic: 'cal' }, { id: 'actividad', label: 'Actividad', ic: 'act' },
   { id: 'pizarra', label: 'Pizarra', ic: 'pizarra', soloCompu: true }];
 const NAV_ABAJO = ['mis', 'tablero', 'dashboard', 'plan'];                 // v1.3.0: barra inferior; el resto va en "Más"
 const MQ_ABAJO = window.matchMedia ? matchMedia('(max-width: 899px)') : { matches: false };
@@ -1090,7 +1137,7 @@ function render() {
   const keep = {};
   document.querySelectorAll('#main [data-keep]').forEach(el => { keep[el.dataset.keep] = [el.scrollLeft, el.scrollTop]; });
   renderNav();
-  $('#main').innerHTML = { mis: viewMis, plan: viewPlan, tablero: viewTablero, pizarra: viewPizarra, gantt: viewGantt, dashboard: viewDashboard, actividad: viewActividad }[S.view]();
+  $('#main').innerHTML = { mis: viewMis, plan: viewPlan, tablero: viewTablero, pizarra: viewPizarra, gantt: viewGantt, dashboard: viewDashboard, actividad: viewActividad, reuniones: viewReuniones }[S.view]();
   document.querySelectorAll('#main [data-keep]').forEach(el => { const k = keep[el.dataset.keep]; if (k) { el.scrollLeft = k[0]; el.scrollTop = k[1]; } });
   if (S.view === 'pizarra') layoutPizarra();
   if (S.view === 'gantt' && (gtPrimera || !keep.gt)) { gtPrimera = false; gtIrHoy(false); }
@@ -1315,11 +1362,8 @@ function viewPizarra() {
     .sort((a, b) => codTema(a).localeCompare(codTema(b), undefined, { numeric: true }));
   h += '<div class="pz-top"><h1 class="title">Pizarra</h1><span class="cnt">' + puestas.length + ' en la pizarra</span>' +
     '<span class="nota-tmp">Para reuniones y videollamadas. No se guarda.</span><span class="grow"></span>' +
-    '<button class="btn sm" data-act="pzFull">' + ic('full') + 'Pantalla completa</button>' +
     '<button class="btn sm" data-act="pzBorrar"' + (puestas.length ? '' : ' disabled') + '>' + ic('eraser') + 'Borrar pizarra</button></div>';
-  h += '<button class="btn sm pz-salir" data-act="pzFull">' + ic('x') + 'Salir de pantalla completa</button>';
-  h += '<button class="btn sm pz-lapiz-flot" data-act="lapiz" title="Lápiz (Esc para salir)">' + ic('pen') + 'Lápiz</button>';
-  h += '<div class="pz-wrap"><aside class="pz-band' + (S.pz.cerrada ? ' cerrada' : '') + '" id="pzBand">' +
+  h += '<div class="pz-wrap' + (S.pz.fijo ? ' fijo" style="width:' + S.pz.fijo.ww + 'px;height:' + S.pz.fijo.wh + 'px' : '') + '"><aside class="pz-band' + (S.pz.cerrada ? ' cerrada' : '') + '" id="pzBand">' +
     '<div class="pz-band-cab"><button class="mini-btn" data-act="pzBand" title="' + (S.pz.cerrada ? 'Abrir la barra' : 'Cerrar la barra') + '" aria-label="' + (S.pz.cerrada ? 'Abrir la barra' : 'Cerrar la barra') + '">' + ic(S.pz.cerrada ? 'colR' : 'colL') + '</button>' +
       '<span class="t">Temas</span><span class="n">' + band.length + '</span></div>' +
     '<div class="pz-band-fil">' + selFiltro('pzPlan', S.pz.plan, 'Todos los planes', o.planes) + selFiltro('pzEje', S.pz.eje, 'Todos los ejes', o.ejes) +
@@ -1334,7 +1378,7 @@ function viewPizarra() {
 /* Ubica las notas (posición en fracción de la pizarra, 0 a 1: se ve igual si cambia el tamaño de la ventana) */
 function layoutPizarra() {
   const pz = $('#pizarra'); if (!pz) return;
-  const W = pz.clientWidth, H = pz.clientHeight;
+  const W = S.pz.fijo ? S.pz.fijo.W : pz.clientWidth, H = S.pz.fijo ? S.pz.fijo.H : pz.clientHeight;   // v1.4.0
   pzItems().forEach((x, i) => {
     const el = pz.querySelector('.pz-nota[data-pz="' + x.id + '"]'); if (!el) return;
     el.style.left = (clamp(x.fx) * Math.max(0, W - PZ_W)) + 'px';
@@ -1347,18 +1391,20 @@ function pzPoner(id, fx, fy) {
   S.pz.items = S.pz.items.filter(x => x.id !== id);
   S.pz.items.push({ id, fx: clamp(fx), fy: clamp(fy) });     // el último queda arriba
 }
-async function pzPantallaCompleta() {
-  const on = !document.body.classList.contains('pz-full');
-  document.body.classList.toggle('pz-full', on);
-  try {
-    if (on && document.documentElement.requestFullscreen && !document.fullscreenElement) await document.documentElement.requestFullscreen();
-    if (!on && document.fullscreenElement && document.exitFullscreen) await document.exitFullscreen();
-  } catch (e) { /* el navegador no lo permite: queda igual la vista sin menús */ }
-  render();
+/* v1.4.0 · Con el Lápiz abierto la pizarra queda con el tamaño de ese momento: si la ventana cambia
+   (p. ej. aparece la barra "compartiendo pestaña" al capturar) las notas no se mueven y las marcas siguen en su lugar. */
+function pzFijar(on) {
+  const w = document.querySelector('.pz-wrap'), pz = $('#pizarra');
+  if (on && w && pz && !S.pz.fijo) {
+    const r = w.getBoundingClientRect();
+    S.pz.fijo = { ww: Math.round(r.width), wh: Math.round(r.height), W: pz.clientWidth, H: pz.clientHeight };
+    w.classList.add('fijo'); w.style.width = S.pz.fijo.ww + 'px'; w.style.height = S.pz.fijo.wh + 'px';
+  } else if (!on && S.pz.fijo) {
+    S.pz.fijo = null;
+    if (w) { w.classList.remove('fijo'); w.style.width = ''; w.style.height = ''; }
+    if (S.view === 'pizarra' && appVisible()) layoutPizarra();
+  }
 }
-document.addEventListener('fullscreenchange', () => {
-  if (window.Lapiz && Lapiz.capturando && Lapiz.capturando()) return;      // v1.3.1: el navegador sale solo de pantalla completa al compartir; la vista sin menús se mantiene
-  if (!document.fullscreenElement && document.body.classList.contains('pz-full')) { document.body.classList.remove('pz-full'); if (appVisible()) render(); } });
 
 /* =====================================================================
    v1.2.0 · ARRASTRE (Tablero y Pizarra). Pointer events: mouse, lápiz y dedo.
@@ -1711,7 +1757,9 @@ function actEntradas(pr) {
     if (e.entidad === 'planEje') { const pe = planEje(e.entidadId); return pe ? pe.planId : ''; }
     return '';
   };
+  const reuP = new Set(reuniones().filter(r => r.proyectoId === pr.id).map(r => r.id));   // v1.4.0
   const delProy = e => (e.temaId && temasP.has(e.temaId)) || ((e.entidad === 'proyecto' || e.entidad === 'base') && e.entidadId === pr.id) ||
+    (e.entidad === 'reunion' && !e.temaId && reuP.has(e.entidadId) && (e.tipo === 'reunion' || e.campo === 'fecha' || e.campo === 'hora')) ||
     (e.entidad === 'plan' && planesP.has(e.entidadId)) || (e.entidad === 'planEje' && pesP.has(e.entidadId));
   const desde = S.act.periodo === 'todo' ? '' : new Date(Date.now() - Number(S.act.periodo) * DAY).toISOString();
   return S.data.historial.filter(e => e.tipo !== 'sin_cambios' && delProy(e) &&
@@ -1733,7 +1781,7 @@ function viewActividad() {
   h += '<h1 class="title">Actividad</h1><p class="subtitle">' + esc(pr.nombre) + ' · ' + L.length + ' movimiento(s) · la más nueva arriba</p>';
   h += '<div class="tb-tools">' + sel('actPlan', S.act.plan, [['', 'Todos los planes']].concat(planes.map(p => [p.id, codTxt(codPlan(p)) + p.nombre]))) +
     sel('actPersona', S.act.persona, [['', 'Todas las personas']].concat(personas.map(p => [p.id, p.nombre]))) +
-    sel('actTipo', S.act.tipo, [['', 'Todos los tipos'], ['cambio', 'Cambios'], ['tarea', 'Tareas'], ['comentario', 'Comentarios'], ['adjunto', 'Adjuntos y vínculos']]) +
+    sel('actTipo', S.act.tipo, [['', 'Todos los tipos'], ['cambio', 'Cambios'], ['tarea', 'Tareas'], ['comentario', 'Comentarios'], ['adjunto', 'Adjuntos y vínculos'], ['reunion', 'Reuniones']]) +
     sel('actPeriodo', S.act.periodo, [['7', 'Últimos 7 días'], ['30', 'Últimos 30 días'], ['todo', 'Todo']]) + '</div>';
   if (!L.length) return h + '<div class="card empty">No hay movimientos con esos filtros.</div></div>';
   let dia = '', cuerpo = '';
@@ -1742,11 +1790,151 @@ function viewActividad() {
     if (d !== dia) { if (dia) cuerpo += '</div>'; cuerpo += '<div class="act-dia">' + esc(d) + '</div><div class="card pad tl act-tl">'; dia = d; }
     const t = e.temaId ? tema(e.temaId) : null;
     cuerpo += '<div class="act-it">' + (t ? '<button class="act-tema" data-act="tema" data-id="' + t.id + '">' + ic('nTema') + esc(codTxt(codTema(t)) + t.nombre) + '</button>'
-      : '<div class="act-tema sin">' + ic(e.tipo === 'base' ? 'flag' : 'nPlan') + esc(e.tipo === 'base' ? 'Línea base del proyecto' : e.entidad === 'proyecto' ? 'Proyecto' : e.entidad === 'plan' ? 'Plan' : 'Estructura') + '</div>') + teHtml(e) + '</div>';
+      : '<div class="act-tema sin">' + ic(e.tipo === 'base' ? 'flag' : e.entidad === 'reunion' ? 'cal' : 'nPlan') + esc(e.tipo === 'base' ? 'Línea base del proyecto' : e.entidad === 'reunion' ? 'Reunión' : e.entidad === 'proyecto' ? 'Proyecto' : e.entidad === 'plan' ? 'Plan' : 'Estructura') + '</div>') + teHtml(e) + '</div>';
   });
   h += cuerpo + '</div>';
   if (L.length > actLim) h += '<div class="center" style="margin:14px 0"><button class="btn" data-act="actMas">Mostrar más (' + (L.length - actLim) + ')</button></div>';
   return h + '</div>';
+}
+
+/* =====================================================================
+   v1.4.0 · REUNIONES (las crea y edita el administrador; viajan por la cola)
+   ===================================================================== */
+const reuniones = () => S.data.reuniones || [];
+const reunion = id => reuniones().find(x => x.id === id);
+const contactos = () => (S.data.contactos || []).filter(c => c.activo !== false);
+const reunionesDeTema = id => reuniones().filter(r => (r.temas || []).includes(id));
+const MESES_C = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const DURACIONES = [15, 30, 45, 60, 90, 120, 180, 240];
+const durTxt = m => (m = Number(m) || 60) < 60 ? m + ' min' : m % 60 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : (m / 60) + ' h';
+function horaFin(h, m) { const p = String(h || '00:00').split(':').map(Number), t = p[0] * 60 + p[1] + (Number(m) || 60); return String(Math.floor(t / 60) % 24).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); }
+const selDuracion = (id, v) => '<select class="input" id="' + id + '">' + Array.from(new Set(DURACIONES.concat([Number(v) || 60]))).sort((a, b) => a - b).map(m => '<option value="' + m + '"' + (m === (Number(v) || 60) ? ' selected' : '') + '>' + durTxt(m) + '</option>').join('') + '</select>';
+function nombrePart(em) {
+  const u = S.data.usuarios.find(x => x.email === em); if (u) return u.nombre;
+  const c = (S.data.contactos || []).find(x => x.id === em); return c && c.nombre ? c.nombre : em;
+}
+const reuProxima = r => r.estado !== 'Cancelada' && r.fecha >= hoyStr();
+function reuItem(r, temaVolver) {
+  const d = D(r.fecha), canc = r.estado === 'Cancelada';
+  return '<div class="reu' + (canc ? ' canc' : '') + '" role="button" tabindex="0" data-act="reunion" data-id="' + r.id + '"' + (temaVolver ? ' data-tema="' + temaVolver + '"' : '') + '>' +
+    '<div class="reu-f"><b>' + d.getDate() + '</b><span>' + MESES_C[d.getMonth()] + '</span></div>' +
+    '<div class="grow"><div class="nm">' + esc(r.titulo) + '</div><div class="s">' + esc(r.hora) + '–' + horaFin(r.hora, r.duracionMin) + (r.lugar ? ' · ' + esc(r.lugar) : '') +
+    ' · ' + (r.participantes || []).length + ' participante' + ((r.participantes || []).length === 1 ? '' : 's') + ((r.temas || []).length ? ' · ' + r.temas.length + ' tema' + (r.temas.length === 1 ? '' : 's') : '') + '</div></div>' +
+    (canc ? '<span class="chip" style="color:var(--bad)">cancelada</span>' : r.eventoId ? '<span class="chip reu-cal" title="Está en el calendario">' + ic('cal') + '</span>' : '') + '</div>';
+}
+function avisoCalendario(pr) {
+  if (!isAdmin() || !pr || pr.calendarId) return '';
+  return '<div class="notice">El proyecto todavía no tiene calendario. Las reuniones se guardan igual y pasan al calendario cuando lo crees desde el Sheet: <b>MiPlan Admin › Asistente: calendario del proyecto</b>.</div>';
+}
+function viewReuniones() {
+  const pr = proyectoActual();
+  let h = '<div class="wrap">';
+  if (!pr) return h + '<h1 class="title">Reuniones</h1><div class="card empty">Todavía no hay un proyecto cargado.</div></div>';
+  const L = reuniones().filter(r => r.proyectoId === pr.id);
+  const prox = L.filter(reuProxima).sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora));
+  const resto = L.filter(r => !reuProxima(r)).sort((a, b) => (b.fecha + b.hora).localeCompare(a.fecha + a.hora));
+  h += '<div class="row wrapr" style="align-items:flex-end"><div class="grow"><h1 class="title">Reuniones</h1><p class="subtitle">' + esc(pr.nombre) + ' · ' + prox.length + ' próxima' + (prox.length === 1 ? '' : 's') + '</p></div>' +
+    (isAdmin() ? '<button class="btn primary" data-act="nuevaReunion">' + ic('plus') + 'Nueva reunión</button>' : '') + '</div>';
+  h += avisoCalendario(pr);
+  h += '<div class="sec">Próximas</div><div class="card">' + (prox.length ? prox.map(r => reuItem(r)).join('') : '<div class="empty small">No hay reuniones programadas.' + (isAdmin() ? ' Las invitaciones salen desde el calendario del proyecto.' : '') + '</div>') + '</div>';
+  if (resto.length) h += '<div class="sec">Pasadas y canceladas</div><div class="card">' + resto.map(r => reuItem(r)).join('') + '</div>';
+  return h + '</div>';
+}
+function openReunion(id, temaVolver) {
+  const r = reunion(id); if (!r) { closeModal(); return; }
+  const canc = r.estado === 'Cancelada', d = D(r.fecha);
+  const dia = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'][d.getDay()] + ' ' + fmtD(r.fecha);
+  let h = '<div class="row wrapr mhead">' + (canc ? '<span class="chip" style="color:var(--bad)">Cancelada</span>' : '<span class="chip acc">Programada</span>') +
+    (r.eventoId ? '<span class="chip">' + ic('cal') + 'en el calendario</span>' : '<span class="chip off">pendiente de pasar al calendario</span>') +
+    '<span class="grow"></span>' + (temaVolver ? '<button class="btn sm" data-act="volverTema" data-id="' + temaVolver + '">Volver al tema</button>' : '') + '<button class="btn sm" data-act="closeModal">Cerrar</button></div>';
+  h += '<h2 style="margin-top:8px">' + esc(r.titulo) + '</h2>';
+  h += '<div class="kvg"><div><span>Día</span><b>' + esc(dia) + '</b></div><div><span>Horario</span><b>' + esc(r.hora) + ' – ' + horaFin(r.hora, r.duracionMin) + ' (' + durTxt(r.duracionMin) + ')</b></div>' +
+    '<div><span>Lugar</span><b>' + esc(r.lugar || '—') + '</b></div></div>';
+  if (r.descripcion) h += '<div class="ob reu-desc">' + esc(r.descripcion) + '</div>';
+  h += '<div class="sec">Participantes (' + (r.participantes || []).length + ')</div><div class="card pad reu-parts">' + ((r.participantes || []).length ? r.participantes.map(em => {
+    const interno = S.data.usuarios.some(u => u.email === em);
+    return '<div class="reu-p">' + (interno ? avatar(em) : '<span class="av ext">' + esc((nombrePart(em)[0] || '?').toUpperCase()) + '</span>') + '<div><b>' + esc(nombrePart(em)) + '</b><div class="small muted">' + esc(em) + (interno ? '' : ' · externo') + '</div></div></div>';
+  }).join('') : '<div class="empty small">Sin participantes.</div>') + '</div>';
+  const ts = (r.temas || []).map(tema).filter(Boolean);
+  h += '<div class="sec">Temas vinculados (' + ts.length + ')</div><div class="card">' + (ts.length ? ts.map(t =>
+    '<button class="reu-tema" data-act="tema" data-id="' + t.id + '">' + ic('nTema') + '<span>' + esc(codTxt(codTema(t)) + t.nombre) + '</span></button>').join('') : '<div class="empty small">Sin temas vinculados.</div>') + '</div>';
+  if (isAdmin()) h += '<div class="acts">' + (canc ? '' : '<button class="btn danger" data-act="cancelarReunion" data-id="' + r.id + '">Cancelar reunión</button>') +
+    '<button class="btn primary" data-act="editReunion" data-id="' + r.id + '">' + ic('edit') + 'Editar</button></div>';
+  openModal(h, true);
+  S.open = { tipo: 'reunion', id, tema: temaVolver || '' };
+}
+function formReunion(id, temaPre) {
+  const r = id ? reunion(id) : null, pr = proyectoActual();
+  if (!pr || !isAdmin()) return;
+  const usuarios = S.data.usuarios.slice().sort((a, b) => a.nombre.localeCompare(b.nombre));
+  const sel = new Set(r ? r.participantes : usuarios.map(u => u.email));           // alta: todos los usuarios habilitados, tildados
+  const ext = contactos().map(c => ({ email: c.id, nombre: c.nombre, nuevo: false }));
+  (r ? r.participantes : []).forEach(em => { if (!usuarios.some(u => u.email === em) && !ext.some(c => c.email === em)) ext.push({ email: em, nombre: '', nuevo: false }); });
+  const temasSel = new Set(r ? r.temas : temaPre ? [temaPre] : []);
+  const temasP = temasProyecto(pr.id).filter(t => t.activo || temasSel.has(t.id)).sort((a, b) => codTema(a).localeCompare(codTema(b), undefined, { numeric: true }));
+  const chk = (cls, val, on, txt, sub) => '<label class="reu-ck"><input type="checkbox" class="' + cls + '" value="' + esc(val) + '"' + (on ? ' checked' : '') + '><span><b>' + esc(txt) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span></label>';
+  const extHtml = () => ext.length ? ext.slice().sort((a, b) => (a.nombre || a.email).localeCompare(b.nombre || b.email)).map(c => chk('rpE', c.email, sel.has(c.email), c.nombre || c.email, c.nombre ? c.email : 'externo')).join('') : '<div class="small muted" style="padding:4px 2px">Todavía no hay participantes externos guardados.</div>';
+  openModal('<h2>' + (r ? 'Editar reunión' : 'Nueva reunión') + '</h2><div class="small muted">' + esc(pr.nombre) + '</div>' +
+    '<form id="fReu" style="margin-top:12px"><div class="field"><label for="reT">Título</label><input class="input" id="reT" maxlength="200" required value="' + esc(r ? r.titulo : '') + '" placeholder="Reunión de seguimiento del plan"></div>' +
+    '<div class="f2"><div class="field"><label for="reF">Fecha</label><input class="input" type="date" id="reF" required value="' + esc(r ? r.fecha : hoyStr()) + '"></div>' +
+    '<div class="field"><label for="reH">Hora</label><input class="input" type="time" id="reH" required value="' + esc(r ? r.hora : '10:00') + '"></div>' +
+    '<div class="field"><label for="reD">Duración</label>' + selDuracion('reD', r ? r.duracionMin : 60) + '</div></div>' +
+    '<div class="field"><label for="reL">Lugar (opcional)</label><input class="input" id="reL" maxlength="200" value="' + esc(r ? r.lugar : '') + '" placeholder="Sala de reuniones de la Secretaría"></div>' +
+    '<div class="field"><label for="reX">Descripción (opcional)</label><textarea class="input" id="reX" rows="2" maxlength="2000">' + esc(r ? r.descripcion : '') + '</textarea></div>' +
+    '<div class="field"><label>Participantes de MiPlan</label><div class="reu-cks">' + usuarios.map(u => chk('rpU', u.email, sel.has(u.email), u.nombre, u.email)).join('') + '</div></div>' +
+    '<div class="field"><label>Participantes externos</label><div class="reu-cks" id="reExt">' + extHtml() + '</div>' +
+      '<div class="reu-add hidden" id="reAdd"><input class="input" id="reAM" type="email" autocapitalize="off" placeholder="mail@ejemplo.com"><input class="input" id="reAN" maxlength="150" placeholder="Nombre (opcional)">' +
+      '<button type="button" class="btn sm primary" id="reAOk">Agregar</button></div>' +
+      '<button type="button" class="btn sm" id="reABtn" style="margin-top:8px">' + ic('plus') + 'Agregar participante</button></div>' +
+    '<div class="field"><label>Temas vinculados</label>' + (temasP.length > 6 ? '<input class="input" id="reTq" placeholder="Buscar tema" style="margin-bottom:6px">' : '') +
+      '<div class="reu-cks reu-temas">' + (temasP.length ? temasP.map(t => chk('rtT', t.id, temasSel.has(t.id), codTxt(codTema(t)) + t.nombre, '')).join('') : '<div class="small muted">El proyecto no tiene temas.</div>') + '</div></div>' +
+    '<p class="small muted">' + (pr.calendarId ? 'Al guardar se crea (o actualiza) el evento en el calendario del proyecto y les llega la invitación a los participantes.' : 'El proyecto todavía no tiene calendario: la reunión se guarda y pasa al calendario cuando el administrador lo cree.') + ' Funciona también sin conexión.</p>' +
+    '<div class="err" id="fErr"></div><div class="acts"><button type="button" class="btn" data-act="' + (r ? 'reunion' : temaPre ? 'volverTema' : 'closeModal') + '" data-id="' + (r ? r.id : temaPre || '') + '">Cancelar</button><button class="btn primary">Guardar</button></div></form>', true);
+  $('#reT').focus();
+  const marcados = () => { document.querySelectorAll('#fReu .rpU,#fReu .rpE').forEach(c => { if (c.checked) sel.add(c.value); else sel.delete(c.value); }); };
+  $('#reABtn').onclick = () => { $('#reAdd').classList.remove('hidden'); $('#reABtn').classList.add('hidden'); $('#reAM').focus(); };
+  const agregar = () => {
+    const em = $('#reAM').value.trim().toLowerCase(), nm = $('#reAN').value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { $('#fErr').textContent = 'Revisá el mail del participante.'; $('#reAM').focus(); return; }
+    $('#fErr').textContent = '';
+    marcados();
+    if (usuarios.some(u => u.email === em)) sel.add(em);
+    else { const c = ext.find(x => x.email === em); if (c) { if (nm) { c.nombre = nm; c.nuevo = true; } } else ext.push({ email: em, nombre: nm, nuevo: true }); sel.add(em); }
+    document.querySelectorAll('#fReu .rpU').forEach(c => { c.checked = sel.has(c.value); });
+    $('#reExt').innerHTML = extHtml();
+    $('#reAM').value = ''; $('#reAN').value = ''; $('#reAM').focus();
+  };
+  $('#reAOk').onclick = agregar;
+  [$('#reAM'), $('#reAN')].forEach(x => x.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); agregar(); } }));
+  if ($('#reTq')) $('#reTq').addEventListener('input', e => { const q = e.target.value.trim().toLowerCase(); document.querySelectorAll('#fReu .reu-temas .reu-ck').forEach(l => { l.style.display = !q || l.textContent.toLowerCase().includes(q) ? '' : 'none'; }); });
+  onSubmit('fReu', () => {
+    marcados();
+    const v = { titulo: $('#reT').value.trim(), fecha: $('#reF').value, hora: $('#reH').value, duracionMin: Number($('#reD').value), lugar: $('#reL').value.trim(), descripcion: $('#reX').value.trim(),
+      participantes: usuarios.map(u => u.email).filter(e => sel.has(e)).concat(ext.map(c => c.email).filter(e => sel.has(e))),
+      temas: Array.from(document.querySelectorAll('#fReu .rtT')).filter(c => c.checked).map(c => c.value) };
+    if (!v.titulo) return 'Poné un título.';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v.fecha)) return 'Completá la fecha.';
+    if (!/^\d{2}:\d{2}$/.test(v.hora)) return 'Completá la hora.';
+    S.open = null;
+    ext.filter(c => c.nuevo).forEach(c => encolar('contacto', c.email, { nombre: c.nombre }, 'Contacto: ' + (c.nombre || c.email)));
+    if (r) {
+      const c = camposCambiados(r, v);
+      if (Object.keys(c).length) { encolar('reunion', r.id, c, 'Reunión: ' + r.titulo.slice(0, 40)); toast('Reunión actualizada'); }
+      openReunion(r.id);
+      return;
+    }
+    const nid = uid('RE');
+    encolar('reunion', nid, Object.assign({ proyectoId: pr.id }, v), 'Reunión: ' + v.titulo.slice(0, 40));
+    toast(pr.calendarId ? 'Reunión creada: las invitaciones salen desde el calendario' : 'Reunión creada');
+    openReunion(nid, temaPre || '');
+  });
+}
+function cancelarReunion(id) {
+  const r = reunion(id); if (!r || !isAdmin()) return;
+  if (!confirm('¿Cancelar «' + r.titulo + '»?\n\nEl evento no se borra: queda en el calendario como CANCELADA.')) return;
+  encolar('reunion', id, { estado: 'Cancelada' }, 'Cancelar reunión: ' + r.titulo.slice(0, 40));
+  toast('Reunión cancelada');
+  openReunion(id, S.open && S.open.tema);
 }
 
 /* =====================================================================
@@ -1836,7 +2024,7 @@ function formTema(planEjeId, id) {
 /* =====================================================================
    Detalle de tema: tareas, línea de tiempo y comentarios
    ===================================================================== */
-const CAMPO_TXT = { avance: 'Avance', estado: 'Estado', inicio: 'Inicio', fin: 'Fin', nombre: 'Nombre', asignado: 'Asignado', area: 'Área', peso: 'Peso', activo: 'Visibilidad', descripcion: 'Descripción', fecha: 'Fecha', ejeId: 'Eje', usaAreas: 'Usa áreas', anio: 'Año' };
+const CAMPO_TXT = { titulo: 'Título', hora: 'Hora', duracionMin: 'Duración', lugar: 'Lugar', participantes: 'Participantes', temas: 'Temas', calendario: 'Calendario', horaInicio: 'Hora en el calendario', avance: 'Avance', estado: 'Estado', inicio: 'Inicio', fin: 'Fin', nombre: 'Nombre', asignado: 'Asignado', area: 'Área', peso: 'Peso', activo: 'Visibilidad', descripcion: 'Descripción', fecha: 'Fecha', ejeId: 'Eje', usaAreas: 'Usa áreas', anio: 'Año' };
 function fmtVal(campo, v) {
   if (v === '' || v == null) return '—';
   if (campo === 'avance') return v + '%';
@@ -1844,20 +2032,30 @@ function fmtVal(campo, v) {
   if (campo === 'asignado') return nombreDe(v);
   if (campo === 'area') return (area(v) || { nombre: v }).nombre;
   if (campo === 'activo') return String(v) === 'true' ? 'visible' : 'oculto';
+  if (campo === 'calendario') return String(v) === 'true' ? 'sí' : 'no';
+  if (campo === 'duracionMin') return durTxt(v);
+  if (campo === 'participantes') return String(v).split(/[,\s]+/).filter(Boolean).length + ' participante(s)';
+  if (campo === 'temas') return String(v).split(/[,\s]+/).filter(Boolean).length + ' tema(s)';
   if (campo === 'peso') return Number(v) > 0 ? v : 'duración';
   return v;
 }
 function teHtml(e) {
-  const icn = e.tipo === 'adjunto' && e.campo === 'vinculo' ? 'link' : ({ cambio: 'edit', comentario: 'msg', tarea: 'check', alta: 'plus', adjunto: 'clip' }[e.tipo] || 'flag');
+  const icn = e.tipo === 'adjunto' && e.campo === 'vinculo' ? 'link' : ({ cambio: 'edit', comentario: 'msg', tarea: 'check', alta: 'plus', adjunto: 'clip', reunion: 'cal' }[e.tipo] || 'flag');
   let x = '';
   if (e.tipo === 'comentario') x = '<div class="ob">' + esc(e.texto) + '</div>';
   else if (e.tipo === 'tarea') x = '<div class="x">Registró una tarea ' + chipEstado(estTarea(e.despues)) + '</div><div class="ob">' + esc(e.texto) + '</div>';
   else if (e.tipo === 'adjunto') x = e.campo === 'vinculo' ? '<div class="x">Agregó un vínculo: <a href="' + esc(hrefSeguro(e.despues)) + '" target="_blank" rel="noopener"><b>' + esc(e.texto) + '</b></a></div>' : '<div class="x">Subió un adjunto: <b>' + esc(e.texto) + '</b></div>';
   else if (e.tipo === 'alta') x = '<div class="x">' + esc(e.texto) + '</div>';
   else if (e.tipo === 'base') x = '<div class="x"><b>' + esc(e.texto) + '</b></div>';
+  else if (e.tipo === 'reunion') {            // v1.4.0
+    const re = reunion(e.entidadId), canc = /^cancelada/.test(e.campo), f = String(e.despues || '').split(' ');
+    const tit = re ? re.titulo : String(e.texto || '').replace(/^(Reunión|Canceló la reunión): /, '');
+    x = '<div class="x">' + (canc ? 'Canceló la reunión ' : 'Programó la reunión ') + (re ? '<button class="lnk" data-act="reunion" data-id="' + esc(re.id) + '">' + esc(tit) + '</button>' : '<b>' + esc(tit) + '</b>') +
+      (f[0] ? ' · ' + fmtD(f[0]) + (f[1] ? ' ' + esc(f[1]) : '') : '') + '</div>';
+  }
   else {
-    const ta = e.entidad === 'tarea' ? tarea(e.entidadId) : null, ad = e.entidad === 'adjunto' ? adjunto(e.entidadId) : null;
-    const pref = ta ? 'Tarea «' + esc(ta.descripcion.slice(0, 60)) + '» · ' : ad ? (ad.tipo === 'vinculo' ? 'Vínculo «' : 'Adjunto «') + esc(ad.nombre) + '» · ' : '';
+    const ta = e.entidad === 'tarea' ? tarea(e.entidadId) : null, ad = e.entidad === 'adjunto' ? adjunto(e.entidadId) : null, re = e.entidad === 'reunion' ? reunion(e.entidadId) : null;
+    const pref = re ? 'Reunión «' + esc(re.titulo.slice(0, 60)) + '» · ' : ta ? 'Tarea «' + esc(ta.descripcion.slice(0, 60)) + '» · ' : ad ? (ad.tipo === 'vinculo' ? 'Vínculo «' : 'Adjunto «') + esc(ad.nombre) + '» · ' : '';
     x = '<div class="x">' + pref + '<b>' + esc(CAMPO_TXT[e.campo] || e.campo) + '</b>: ' + esc(fmtVal(e.campo, e.antes)) + ' → ' + esc(fmtVal(e.campo, e.despues)) + '</div>' +
       (e.texto ? '<div class="ob' + (/^No aplicado/.test(e.texto) ? ' muted' : '') + '">' + esc(e.texto) + '</div>' : '');
   }
@@ -1890,7 +2088,7 @@ function openTema(id, mantener) {
   h += '<div class="sec">Tareas (' + tareas.filter(x => x.activo).length + ') · el avance se calcula con ellas</div><div class="card">' + (tareas.length ? tareas.map(x =>
     '<div class="tarea' + (x.activo ? '' : ' muted') + '"><div class="f">' + fmtDM(x.fecha) + '</div><div><div style="overflow-wrap:anywhere">' + esc(x.descripcion) + '</div><div class="u">' + esc(nombreDe(x.usuario)) +
     (x.asignado ? ' · asignada a <b>' + esc(nombreDe(x.asignado)) + '</b>' : '') + (x.activo ? '' : ' · oculta') + '</div></div>' +
-    '<div class="row" style="gap:6px">' + chipEstado(estTarea(x.estado)) + (canTareaEstado(x) ? '<button class="mini-btn" data-act="editTarea" data-id="' + x.id + '" title="Editar tarea" aria-label="Editar tarea">' + ic('edit') + '</button>' : '') + '</div></div>').join('')
+    '<div class="row" style="gap:6px">' + (x.calendario ? '<span class="ta-cal-ic" title="Registrada en el calendario">' + ic('cal') + '</span>' : '') + chipEstado(estTarea(x.estado)) + (canTareaEstado(x) ? '<button class="mini-btn" data-act="editTarea" data-id="' + x.id + '" title="Editar tarea" aria-label="Editar tarea">' + ic('edit') + '</button>' : '') + '</div></div>').join('')
     : '<div class="empty small">Todavía no hay tareas registradas.</div>') + '</div>';
   h += '<div class="row wrapr" style="justify-content:space-between;margin:18px 2px 8px"><span class="sec" style="margin:0">Adjuntos y vínculos (' + adjs.filter(x => x.activo).length + ')</span>' +
     (ed && t.activo ? '<span class="adj-btns"><label class="btn sm" for="fAdj">' + ic('upload') + 'Subir archivos</label><input type="file" id="fAdj" multiple class="hidden" data-id="' + t.id + '">' +
@@ -1905,6 +2103,10 @@ function openTema(id, mantener) {
         (ed ? '<button class="mini-btn" data-act="ocultar" data-ent="adjunto" data-id="' + x.id + '" data-v="' + (x.activo ? '0' : '1') + '" title="' + (x.activo ? 'Ocultar' : 'Mostrar') + '" aria-label="' + (x.activo ? 'Ocultar' : 'Mostrar') + '">' + ic(x.activo ? 'x' : 'eye') + '</button>' : '') + '</div></div>';
     }).join('')
     : '<div class="empty small">Sin adjuntos ni vínculos.' + (ed ? ' Archivos de hasta ' + CONFIG.MAX_ADJUNTO_MB + ' MB (con conexión); los vínculos se pueden agregar también sin conexión.' : '') + '</div>') + '<div class="small muted" id="adjMsg" style="padding:0 12px 8px"></div></div>';
+  const reus = reunionesDeTema(t.id).sort((x, y) => (y.fecha + y.hora).localeCompare(x.fecha + x.hora));   // v1.4.0
+  h += '<div class="row wrapr" style="justify-content:space-between;margin:18px 2px 8px"><span class="sec" style="margin:0">Reuniones (' + reus.length + ')</span>' +
+    (isAdmin() && t.activo ? '<button class="btn sm" data-act="nuevaReunion" data-id="' + t.id + '">' + ic('cal') + 'Nueva reunión</button>' : '') + '</div>' +
+    '<div class="card">' + (reus.length ? reus.map(r => reuItem(r, t.id)).join('') : '<div class="empty small">Sin reuniones vinculadas.</div>') + '</div>';
   h += '<div class="sec">Línea de tiempo</div><div class="card pad"><div class="field" style="margin:0"><label for="fCom" class="small">Comentario público (lo ven todos)</label><textarea class="input" id="fCom" rows="2" placeholder="Escribí un comentario"></textarea>' +
     '<div class="err" id="eCom"></div><div class="acts" style="margin-top:0"><button class="btn sm" data-act="comentar" data-id="' + t.id + '">' + ic('msg') + 'Comentar</button></div></div>' +
     '<div class="tl" style="margin-top:6px">' + (hist.length ? hist.slice(0, 200).map(teHtml).join('') : '<div class="empty small">Sin actividad todavía.</div>') + '</div></div>';
@@ -1988,12 +2190,23 @@ function formTarea(temaId, tareaId) {
     '<div class="field"><label for="taA">Asignado (opcional)</label><select class="input" id="taA"' + dis + '><option value="">Sin asignar</option>' +
       asignables.map(u => '<option value="' + esc(u.email) + '"' + (x && x.asignado === u.email ? ' selected' : '') + '>' + esc(u.nombre) + '</option>').join('') + '</select></div></div>' +
     '<div class="field"><label for="taD">Qué se hizo</label><textarea class="input" id="taD" rows="3" maxlength="2000" required placeholder="Visita a la Escuela N°5 con la supervisora"' + dis + '>' + esc(x ? x.descripcion : '') + '</textarea></div>' +
+    (full ? '<div class="ta-cal hidden" id="taCal"><label class="row small" style="gap:8px;font-weight:600"><input type="checkbox" id="taC"' + (x && x.calendario ? ' checked' : '') + '>' + ic('cal') + 'Registrar en el calendario</label>' +
+      '<div class="f2" id="taCalH"><div class="field" style="margin:0"><label for="taH">Hora</label><input class="input" type="time" id="taH" value="' + esc((x && x.horaInicio) || '09:00') + '"></div>' +
+      '<div class="field" style="margin:0"><label for="taDu">Duración</label>' + selDuracion('taDu', (x && x.duracionMin) || 60) + '</div></div>' +
+      '<p class="small muted" style="margin:6px 0 0">Crea un evento sin invitados en el calendario del proyecto.' + ((proyectoActual() || {}).calendarId ? '' : ' El proyecto todavía no tiene calendario: se pasa cuando el administrador lo cree.') + '</p></div>' : '') +
     (full ? '' : '<p class="small muted">Como asignado de la tarea podés cambiar su estado. Lo demás lo cambia el asignado del tema o el administrador.</p>') +
     '<p class="small muted">El avance del tema se recalcula solo con el estado de sus tareas.</p>' +
     '<div class="err" id="fErr"></div><div class="acts">' + (x && full ? btnOcultar('tarea', x.id, x.activo) : '') + '<button type="button" class="btn" data-act="volverTema" data-id="' + t.id + '">Cancelar</button><button class="btn primary">Guardar</button></div></form>');
   (full ? $('#taD') : $('#taE')).focus();
+  const terminado = () => (S.data.catalogos.estadosTarea.find(e => e.estado === $('#taE').value) || {}).cuentaTerminada;
+  const calUi = () => { if (!full) return; $('#taCal').classList.toggle('hidden', !terminado()); $('#taCalH').classList.toggle('hidden', !$('#taC').checked); };
+  if (full) { $('#taE').addEventListener('change', calUi); $('#taC').addEventListener('change', calUi); calUi(); }
   onSubmit('fTarea', () => {
     const v = full ? { fecha: $('#taF').value, estado: $('#taE').value, asignado: $('#taA').value, descripcion: $('#taD').value.trim() } : { estado: $('#taE').value };
+    if (full && terminado()) {                  // v1.4.0: si no está terminada se deja como estaba (el GAS marca el evento)
+      v.calendario = $('#taC').checked;
+      if (v.calendario) { v.horaInicio = $('#taH').value || '09:00'; v.duracionMin = Number($('#taDu').value) || 60; }
+    }
     if (full && !/^\d{4}-\d{2}-\d{2}$/.test(v.fecha)) return 'Completá la fecha.';
     if (full && !v.descripcion) return 'Contá qué se hizo.';
     S.open = null;
@@ -2051,7 +2264,10 @@ document.addEventListener('click', e => {
     case 'pzSacar': S.pz.items = S.pz.items.filter(x => x.id !== id); render(); break;
     case 'pzBorrar': if (S.pz.items.length && confirm('¿Borrar la pizarra? Se sacan todos los temas (no se toca ningún dato).')) { S.pz.items = []; render(); toast('Pizarra borrada'); } break;
     case 'pzBand': S.pz.cerrada = !S.pz.cerrada; render(); break;
-    case 'pzFull': pzPantallaCompleta(); break;
+    case 'reunion': if (b.dataset.tema) S.open = null; openReunion(id, b.dataset.tema || ''); break;
+    case 'nuevaReunion': formReunion(null, id || ''); break;
+    case 'editReunion': formReunion(id); break;
+    case 'cancelarReunion': cancelarReunion(id); break;
     case 'ocultar': {
       const ent = b.dataset.ent, mostrar = b.dataset.v === '1';
       if (!mostrar && !confirm('¿Ocultar? No se borra nada: deja de verse y se puede volver a mostrar con "Ver ocultos".')) break;
@@ -2073,8 +2289,7 @@ document.addEventListener('click', e => {
   }
 });
 document.addEventListener('keydown', e => {
-  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && (e.target.classList.contains('tk') || e.target.classList.contains('tb-card') || e.target.classList.contains('pz-cuerpo'))) { e.preventDefault(); e.target.click(); }
-  if (e.key === 'Escape' && document.body.classList.contains('pz-full') && !document.fullscreenElement) pzPantallaCompleta();
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && (e.target.classList.contains('tk') || e.target.classList.contains('tb-card') || e.target.classList.contains('pz-cuerpo') || e.target.classList.contains('reu'))) { e.preventDefault(); e.target.click(); }
 });
 document.addEventListener('input', e => {
   const el = e.target;
@@ -2128,7 +2343,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     boton: '#btnLapiz',
     archivo: () => 'miplan_' + S.view + '_' + ((proyectoActual() || {}).nombre || ''),
     aviso: m => toast(m),
-    alCambiar: () => document.querySelectorAll('[data-act="lapiz"]').forEach(x => x.classList.toggle('lpz-on', Lapiz.abierto()))
+    alCambiar: () => { document.querySelectorAll('[data-act="lapiz"]').forEach(x => x.classList.toggle('lpz-on', Lapiz.abierto())); if (S.view === 'pizarra') pzFijar(Lapiz.abierto()); }
   });
   if (MQ_ABAJO.addEventListener) MQ_ABAJO.addEventListener('change', () => { if (appVisible()) renderNav(); });
   let rzT = null;
