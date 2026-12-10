@@ -6,7 +6,7 @@
 <title>MiPlan</title>
 <meta name="description" content="MiPlan — seguimiento de planes anuales">
 <meta name="theme-color" content="#26262a">
-<!-- MiPlan v1.1.2 -->
+<!-- MiPlan v1.2.0 -->
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -235,11 +235,11 @@ a.mini-btn{text-decoration:none}
 .te .h b{color:var(--text)}
 .te .x{margin-top:2px;overflow-wrap:anywhere}
 .te .ob{margin-top:4px;padding:6px 10px;background:var(--surface-2);border-radius:10px;font-size:.9rem;overflow-wrap:anywhere}
-.toasts{position:fixed;left:50%;transform:translateX(-50%);top:calc(66px + env(safe-area-inset-top));z-index:80;display:flex;flex-direction:column;gap:8px;width:min(92vw,420px);pointer-events:none}
-@media (min-width:900px){.toasts{top:auto;bottom:24px}}
+.toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + 12px + env(safe-area-inset-bottom));z-index:80;display:flex;flex-direction:column-reverse;gap:8px;width:min(92vw,420px);pointer-events:none}
+@media (min-width:900px){.toasts{bottom:24px}}   /* v1.2.0: en el celular también abajo (encima de la barra), así no tapan Cerrar */
 .toast{background:var(--header);color:var(--on-header);padding:12px 16px;border-radius:12px;box-shadow:var(--shadow);font-size:.92rem;animation:tin .2s}
 .toast.error{background:var(--bad);color:#fff}
-@keyframes tin{from{opacity:0;transform:translateY(-8px)}}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}}
 .screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
 .login{width:100%;max-width:400px;padding:28px 24px}
 .login .logo{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:22px}
@@ -248,6 +248,116 @@ a.mini-btn{text-decoration:none}
 .pin-input{letter-spacing:.5em;text-align:center;font-size:1.5rem;font-weight:700}
 .spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 14px}
 .center{text-align:center}
+
+/* ===================== v1.2.0 · Tablero ===================== */
+.tb-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.tb-tools .input{width:auto;min-width:130px;max-width:220px;padding:8px 11px;font-size:.9rem}
+.tb-tools .hint{margin-left:auto;font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:6px}
+.tb-tools .hint svg{width:16px;height:16px}
+.chk-chip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--border);border-radius:999px;padding:6px 12px;font-size:.85rem;font-weight:600;background:var(--surface);cursor:pointer;user-select:none}
+.chk-chip input{display:none}
+.chk-chip svg{width:15px;height:15px;flex:none}
+.chk-chip{white-space:nowrap;min-height:40px}
+.chk-chip.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.tb{display:flex;gap:12px;overflow-x:auto;align-items:flex-start;padding-bottom:12px;scrollbar-width:thin}
+.tb-col{flex:1 0 250px;max-width:360px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);display:flex;flex-direction:column;max-height:calc(100vh - 250px);transition:background .12s,box-shadow .12s}
+.tb-col.sobre{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}
+.tb-head{display:flex;align-items:center;gap:8px;padding:11px 12px 9px;font-weight:700;font-size:.92rem}
+.tb-head .dot{width:11px;height:11px;border-radius:50%;flex:none}
+.tb-head .n{margin-left:auto;font-size:.75rem;font-weight:700;background:var(--surface);border-radius:99px;padding:1px 9px;color:var(--muted)}
+.tb-list{flex:1;overflow-y:auto;padding:2px 8px 10px;display:flex;flex-direction:column;gap:8px;min-height:90px;scrollbar-width:thin}
+.tb-empty{font-size:.82rem;color:var(--muted);text-align:center;padding:16px 8px;border:1.5px dashed var(--border);border-radius:10px}
+.tb-card{position:relative;background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--nr);border-radius:12px;padding:10px 12px 11px;box-shadow:var(--shadow);cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;text-align:left;transition:box-shadow .12s,transform .12s}
+.tb-card:hover{box-shadow:0 6px 18px rgba(40,30,20,.14)}
+.tb-card.mov{cursor:grab;touch-action:pan-x pan-y}
+.tb-card.mov .grip{position:absolute;top:8px;right:6px;color:var(--muted);opacity:.55}
+.tb-card .grip svg{width:16px;height:16px}
+.tb-card .cd{font-size:.72rem;font-weight:700;color:var(--accent-strong);padding-right:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-card .nm{font-weight:600;font-size:.93rem;margin:2px 0 7px;overflow-wrap:anywhere}
+.tb-card .meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.76rem;color:var(--muted)}
+.tb-card .meta .av{width:22px;height:22px;font-size:.62rem}
+.tb-card .meta .late{color:var(--bad);font-weight:700}
+.tb-card .pie{display:flex;align-items:center;gap:8px;margin-top:8px}
+.tb-card .pie .bar{flex:1;height:6px}
+.tb-card .pie b{font-size:.8rem;min-width:34px;text-align:right}
+.tb-card.origen{opacity:.3}
+.drag-ghost{position:fixed;z-index:95;pointer-events:none;margin:0;transform:rotate(-2.5deg) scale(1.02);box-shadow:0 20px 40px rgba(0,0,0,.32)!important;opacity:.97}
+body.arrastrando,body.arrastrando *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
+body.arrastrando .tb{scroll-snap-type:none!important;scroll-behavior:auto}   /* mientras se arrastra, el tablero corre libre (sin imán) */
+@media (max-width:899px){
+  .tb{scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px 12px;scroll-padding:0 16px}
+  .tb-col{flex:0 0 84vw;max-width:none;scroll-snap-align:start;max-height:calc(100vh - 250px)}
+  .tb-tools .input{flex:1;min-width:120px;max-width:none}
+  .tb-tools .hint{width:100%;margin-left:0}
+}
+
+/* ===================== v1.2.0 · Pizarra (verde escuela, no se guarda) ===================== */
+.pz-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.pz-top .title{margin:0}
+.pz-top .cnt{font-size:.78rem;font-weight:700;background:var(--accent-soft);color:var(--accent-strong);border-radius:99px;padding:3px 10px}
+.pz-top .nota-tmp{font-size:.8rem;color:var(--muted)}
+.pz-wrap{display:flex;gap:14px;height:calc(100vh - 160px);min-height:480px}
+body.pz-full .hdr,body.pz-full .nav,body.pz-full .upd-bar,body.pz-full .pz-top{display:none!important}
+body.pz-full main{padding:10px!important}
+body.pz-full .pz-wrap{height:calc(100vh - 20px)}
+.pz-salir{display:none;position:fixed;top:14px;right:14px;z-index:40}
+body.pz-full .pz-salir{display:inline-flex}
+.pz-band{flex:none;width:262px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);display:flex;flex-direction:column;overflow:hidden;transition:width .2s ease}
+.pz-band.cerrada{width:48px}
+.pz-band-cab{display:flex;align-items:center;gap:8px;padding:10px 10px 8px 12px;border-bottom:1px solid var(--border)}
+.pz-band-cab .t{flex:1;font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.pz-band-cab .n{font-size:.72rem;font-weight:700;background:var(--accent-soft);color:var(--accent-strong);border-radius:99px;padding:0 8px}
+.pz-band.cerrada .pz-band-cab{flex-direction:column;padding:10px 6px}
+.pz-band.cerrada .pz-band-cab .t,.pz-band.cerrada .pz-band-fil,.pz-band.cerrada .pz-band-lista,.pz-band.cerrada .pz-band-pie{display:none}
+.pz-band-fil{display:flex;flex-direction:column;gap:6px;padding:10px 10px 4px}
+.pz-band-fil .input{padding:7px 10px;font-size:.85rem;border-radius:10px}
+.pz-band-lista{flex:1;overflow-y:auto;padding:8px 10px 10px;display:flex;flex-direction:column;gap:8px;scrollbar-width:thin}
+.pz-band-lista.sobre{background:var(--accent-soft);outline:2px dashed var(--accent);outline-offset:-6px}
+.pz-band-vacia{font-size:.8rem;color:var(--muted);padding:6px 2px;line-height:1.5}
+.pz-band-pie{font-size:.72rem;color:var(--muted);padding:8px 12px;border-top:1px solid var(--border);line-height:1.4}
+.pz-mini{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--nr);border-radius:8px;padding:7px 9px;font-size:.8rem;line-height:1.35;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
+.pz-mini:hover{box-shadow:var(--shadow)}
+.pz-mini .t{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pz-mini .r{color:var(--muted);font-size:.74rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pz-mini.origen{opacity:.35}
+.pizarra{flex:1;min-width:0;position:relative;overflow:hidden;border-radius:12px;
+  background-color:#2f5b45;
+  background-image:radial-gradient(ellipse at 22% 18%,rgba(255,255,255,.075),transparent 55%),radial-gradient(ellipse at 78% 72%,rgba(255,255,255,.06),transparent 50%),radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.6px),radial-gradient(rgba(0,0,0,.08) 1px,transparent 1.4px);
+  background-size:100% 100%,100% 100%,7px 7px,11px 11px;background-position:0 0,0 0,0 0,3px 4px;
+  box-shadow:inset 0 0 0 12px #8a5a2c,inset 0 0 0 14px #5f3b1a,inset 0 0 0 15px rgba(255,255,255,.08),inset 0 0 60px rgba(0,0,0,.45)}
+.pizarra.sobre{box-shadow:inset 0 0 0 12px #b07a3c,inset 0 0 0 14px #5f3b1a,inset 0 0 0 15px rgba(255,255,255,.2),inset 0 0 60px rgba(0,0,0,.35)}
+.pizarra::after{content:'';position:absolute;left:60px;bottom:16px;width:46px;height:6px;border-radius:3px;background:#f6f3ea;box-shadow:70px 1px 0 -1px #f7e48a,128px 0 0 -1px #f3a9bd;opacity:.85;pointer-events:none}
+.pz-tiza{position:absolute;top:22px;left:30px;font-family:var(--display);font-size:1.9rem;letter-spacing:.08em;color:rgba(255,255,255,.78);text-shadow:0 0 2px rgba(255,255,255,.35);pointer-events:none;line-height:1}
+.pz-tiza small{display:block;font-family:var(--font);font-size:.78rem;letter-spacing:.02em;color:rgba(255,255,255,.55);margin-top:4px}
+.pz-vacia{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:40px;color:rgba(255,255,255,.7);font-family:var(--display);font-size:1.6rem;letter-spacing:.06em;pointer-events:none}
+.pz-nota{position:absolute;width:224px;background:#fffdf5;color:#2a2a2e;border-radius:3px 3px 3px 14px;box-shadow:0 8px 16px rgba(0,0,0,.35);transition:box-shadow .15s}
+.pz-nota::before{content:'';pointer-events:none;z-index:1;position:absolute;top:-7px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--iman,#7f62cc);box-shadow:0 2px 3px rgba(0,0,0,.4),inset 0 -2px 2px rgba(0,0,0,.2),inset 0 2px 2px rgba(255,255,255,.35)}
+.pz-franja{height:30px;display:flex;align-items:center;gap:6px;padding:0 4px 0 8px;border-radius:3px 3px 0 0;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;font-size:.72rem;font-weight:700;color:#4a4540}
+.pz-franja svg{width:15px;height:15px;flex:none;opacity:.6}
+.pz-franja .e{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pz-sacar{border:0;background:transparent;width:26px;height:24px;border-radius:6px;display:grid;place-items:center;color:#4a4540;padding:0}
+.pz-sacar:hover{background:rgba(0,0,0,.08)}
+.pz-sacar svg{width:14px;height:14px}
+.pz-cuerpo{padding:9px 12px 11px;cursor:pointer}
+.pz-cuerpo .nm{font-weight:700;font-size:.92rem;line-height:1.3;overflow-wrap:anywhere}
+.pz-cuerpo .sb{font-size:.72rem;color:#7a7268;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pz-cuerpo .meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.74rem;color:#6e675e;margin-top:7px}
+.pz-cuerpo .meta .late{color:#c02626;font-weight:700}
+.pz-cuerpo .av{width:22px;height:22px;font-size:.62rem;background:#ebe4fa;color:#6447b5}
+.pz-cuerpo .pie{display:flex;align-items:center;gap:8px;margin-top:8px}
+.pz-cuerpo .pie .bar{flex:1;height:6px;background:#efe6d8}
+.pz-cuerpo .pie .bar>span{background:#7f62cc}
+.pz-cuerpo .pie b{font-size:.8rem}
+.pz-nota.levantada{box-shadow:0 24px 44px rgba(0,0,0,.5);z-index:500!important}
+.pz-nota.levantada .pz-franja{cursor:grabbing}
+@keyframes pz-pega{0%{transform:var(--rot) scale(1.06)}100%{transform:var(--rot) scale(1)}}
+.pz-nota.pega{animation:pz-pega .25s ease-out}
+.pz-ghost{position:fixed;z-index:95;pointer-events:none;transform:rotate(-2deg);box-shadow:0 22px 40px rgba(0,0,0,.42)}
+
+/* ===================== v1.2.0 · Vínculos ===================== */
+.adj .ic.lk{color:var(--blue)}
+.adj .host{font-size:.78rem;color:var(--muted);overflow-wrap:anywhere}
+.adj-btns{display:flex;gap:6px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -276,8 +386,15 @@ a.mini-btn{text-decoration:none}
 <script>
 'use strict';
 /* =====================================================================
-   MiPlan — PWA de seguimiento de planes anuales · v1.1.2 · 09-dic-2026
-   Backend: MiPlan_v1.1.2.gs (GAS Web App). Base: Tilde v1.1.0 (local-first).
+   MiPlan — PWA de seguimiento de planes anuales · v1.2.0 · 10-dic-2026
+   Backend: MiPlan_v1.2.0.gs (GAS Web App). Base: Tilde v1.1.0 (local-first).
+   v1.2.0 (etapa 2, primera parte):
+           · Tablero: una columna por estado del Tema; el asignado y el administrador arrastran la tarjeta para
+             cambiar el estado (dedo: mantener apretada). Filtros Plan, Eje, Área y "Solo mías".
+           · Pizarra verde escuela (mecanismo del Pizarrón del Anotador): temas como papeles para reuniones y
+             videollamadas. No se guarda. Solo compu y tablet. Pantalla completa.
+           · "Agregar vínculo" junto a "Subir archivos": viaja por la cola (funciona sin conexión).
+           · En el celular los avisos salen abajo, encima de la barra.
    v1.1.2: en los diálogos largos la fila de arriba (chips + Cerrar) queda fija, y en los formularios los botones
            Cancelar/Guardar quedan fijos abajo: no hay que volver a subir para cerrar.
    v1.1.1: diálogos con scroll interior (esquinas redondeadas intactas); ya no se cierran con un clic afuera
@@ -290,7 +407,7 @@ a.mini-btn{text-decoration:none}
    ===================================================================== */
 const CONFIG = {
   APP_NAME: 'MiPlan',                // parametrizable
-  APP_VERSION: '1.1.2',
+  APP_VERSION: '1.2.0',
   MAX_ADJUNTO_MB: 10,
   GAS_URL: 'https://script.google.com/macros/s/AKfycbym3WtpGwqZnN5bXdj7rpTfsKm_XRKBJDRLa-QfIMuWBvFMuHf9Jv8sOYH5EQR7WVFR/exec',
   LS: 'miplan_',
@@ -318,7 +435,14 @@ const ICONS = {
   upload: '<path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 9l5-5 5 5M12 4v12"/>',
   download: '<path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 11l5 5 5-5M12 4v12"/>',
   eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
-  x: '<path d="M6 6l12 12M18 6L6 18"/>'
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  board: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16M15 4v16"/><path d="M5.5 8h1.5M11 8h2M17 8h1.5M11 11.5h2"/>',
+  pizarra: '<rect x="3" y="3.5" width="18" height="12.5" rx="1.5"/><path d="M8.5 20.5l2-4.5M15.5 20.5l-2-4.5M7 8.5l2.5 2 3-3 4.5 4"/>',
+  link: '<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1.1 1.1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1.1-1.1"/>',
+  ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 01-2 2H6a2 2 0 01-2-2V8a2 2 0 012-2h4"/>',
+  grip: '<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/>',
+  eraser: '<path d="M8 20h12M4.5 15.5l9-9a2 2 0 012.8 0l2.2 2.2a2 2 0 010 2.8l-7.5 7.5H8.5z"/><path d="M9 11l5 5"/>',
+  full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'
 };
 function ic(n) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + ICONS[n] + '</svg>'; }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
@@ -493,7 +617,7 @@ function temaIdDeOp(D0, o) {
   if (o.entidad === 'tema') return o.id;
   if (o.entidad === 'tarea') { const x = D0.tareas.find(y => y.id === o.id); return x ? x.temaId : (o.campos.temaId || ''); }
   if (o.entidad === 'comentario') return o.campos.temaId;
-  if (o.entidad === 'adjunto') { const a = (D0.adjuntos || []).find(y => y.id === o.id); return a ? a.temaId : ''; }
+  if (o.entidad === 'adjunto') { const a = (D0.adjuntos || []).find(y => y.id === o.id); return a ? a.temaId : (o.campos.temaId || ''); }
   return '';
 }
 function histLocal(D0, h) { if (!D0.historial.some(x => x.id === h.id)) D0.historial.push(Object.assign({ pend: true }, h)); }
@@ -503,7 +627,12 @@ function applyOp(D0, o) {
   if (o.entidad === 'comentario') { histLocal(D0, Object.assign(base, { id: o.opId + ':comentario', temaId, tipo: 'comentario', texto: o.campos.texto })); return; }
   const arr = D0[COLS[o.entidad]] || (D0[COLS[o.entidad]] = []);
   let x = arr.find(y => y.id === o.id);
-  if (!x && o.entidad === 'adjunto') return;
+  if (!x && o.entidad === 'adjunto') {        // v1.2.0: el único adjunto que se crea por la cola es el vínculo
+    if (o.campos.tipo !== 'vinculo') return;
+    arr.push({ id: o.id, temaId: o.campos.temaId, nombre: o.campos.nombre, url: o.campos.url, tipo: 'vinculo', mime: '', tamano: 0, fileId: '', usuario: o.user, fecha: o.mod, activo: true });
+    histLocal(D0, Object.assign(base, { id: o.opId + ':vinculo', temaId, tipo: 'adjunto', campo: 'vinculo', despues: o.campos.url, texto: o.campos.nombre }));
+    return;
+  }
   if (!x) {
     const def = { proyecto: { estado: 'Activo', lb: '' }, plan: { usaAreas: false, activo: true }, planEje: { activo: true },
       tema: { avance: 0, peso: 0, asignado: '', area: '', activo: true, estado: (D0.catalogos.estadosTema.find(e => e.activo) || { estado: 'Pendiente' }).estado },
@@ -778,16 +907,26 @@ function abrirCuenta() {
 /* =====================================================================
    Navegación
    ===================================================================== */
-const VIEWS = [{ id: 'mis', label: 'Mis temas', ic: 'mis' }, { id: 'plan', label: 'Plan', ic: 'plan' }];
+const VIEWS = [{ id: 'mis', label: 'Mis temas', ic: 'mis' }, { id: 'plan', label: 'Plan', ic: 'plan' }, { id: 'tablero', label: 'Tablero', ic: 'board' },
+  { id: 'pizarra', label: 'Pizarra', ic: 'pizarra', soloCompu: true }];
 function renderNav() {
   const col = document.body.classList.contains('nav-col');
-  $('#nav').innerHTML = VIEWS.map(v => '<button data-act="nav" data-v="' + v.id + '" title="' + v.label + '" class="' + (S.view === v.id ? 'on' : '') + '">' + ic(v.ic) + '<span>' + v.label + '</span></button>').join('') +
+  $('#nav').innerHTML = VIEWS.filter(v => !v.soloCompu || !esCelular()).map(v => '<button data-act="nav" data-v="' + v.id + '" title="' + v.label + '" class="' + (S.view === v.id ? 'on' : '') + '">' + ic(v.ic) + '<span>' + v.label + '</span></button>').join('') +
     '<button class="nav-toggle" data-act="navToggle" title="' + (col ? 'Expandir menú' : 'Colapsar menú') + '">' + ic(col ? 'colR' : 'colL') + '<span>Colapsar</span></button>';
 }
 function toggleNav() { const c = !document.body.classList.contains('nav-col'); document.body.classList.toggle('nav-col', c); store.set('navCol', c); renderNav(); }
 function go(view) { S.view = view; render(); window.scrollTo(0, 0); }
-function render() { renderNav(); $('#main').innerHTML = { mis: viewMis, plan: viewPlan }[S.view](); }
+function render() {
+  if (S.view === 'pizarra' && esCelular()) S.view = 'tablero';            // v1.2.0: la pizarra es solo compu y tablet
+  const keep = {};
+  document.querySelectorAll('#main [data-keep]').forEach(el => { keep[el.dataset.keep] = [el.scrollLeft, el.scrollTop]; });
+  renderNav();
+  $('#main').innerHTML = { mis: viewMis, plan: viewPlan, tablero: viewTablero, pizarra: viewPizarra }[S.view]();
+  document.querySelectorAll('#main [data-keep]').forEach(el => { const k = keep[el.dataset.keep]; if (k) { el.scrollLeft = k[0]; el.scrollTop = k[1]; } });
+  if (S.view === 'pizarra') layoutPizarra();
+}
 function renderSafe() {
+  if (ARR) return;                                                          // v1.2.0: no repintar en medio de un arrastre
   const a = document.activeElement;
   if (a && a.closest && a.closest('#main') && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return;
   render();
@@ -901,6 +1040,265 @@ function viewPlan() {
 }
 
 /* =====================================================================
+   v1.2.0 · TABLERO (una columna por estado del Tema). Arrastrar = cambiar el estado.
+   Pueden mover la tarjeta el asignado del Tema y el administrador (mismo permiso que en el detalle).
+   Mouse/lápiz: se arrastra directo. Dedo: se mantiene apretada la tarjeta y después se mueve.
+   ===================================================================== */
+const MQ_CEL = window.matchMedia ? matchMedia('(max-width: 560px), (pointer: coarse) and (max-height: 560px)') : { matches: false };
+const esCelular = () => !!MQ_CEL.matches;                         // la tablet se trata como compu (igual que el Anotador)
+const esTactil = () => !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+S.tb = Object.assign({ plan: '', eje: '', area: '', mias: false }, store.get('tablero', {}));
+function guardarTb() { store.set('tablero', S.tb); }
+
+function filtrarTemas(L, f) {
+  return L.filter(t => {
+    const { pe, p } = temaPadres(t);
+    if (f.plan && p.id !== f.plan) return false;
+    if (f.eje && pe.ejeId !== f.eje) return false;
+    if (f.area && t.area !== f.area) return false;
+    if (f.mias && t.asignado !== me().email) return false;
+    return true;
+  });
+}
+function opcionesFiltro(pr, f) {
+  const planes = planesDe(pr.id).filter(p => p.activo);
+  const pes = (f.plan ? ejesDe(f.plan) : planes.flatMap(p => ejesDe(p.id))).filter(pe => pe.activo);
+  const ejesIds = Array.from(new Set(pes.map(pe => pe.ejeId)));
+  const ejes = ejesIds.map(id => eje(id)).sort((a, b) => a.nombre.localeCompare(b.nombre));
+  const areas = S.data.catalogos.areas.filter(a => a.activo || a.id === f.area);
+  const usaAreas = planes.some(p => p.usaAreas && (!f.plan || p.id === f.plan));
+  return { planes, ejes, areas, usaAreas };
+}
+const selFiltro = (k, val, todos, ops) => '<select class="input" data-tb="' + k + '" aria-label="' + todos + '"><option value="">' + todos + '</option>' +
+  ops.map(o => '<option value="' + esc(o.id) + '"' + (o.id === val ? ' selected' : '') + '>' + esc(o.nombre) + '</option>').join('') + '</select>';
+
+function tbCard(t, mov) {
+  const { pe, p } = temaPadres(t), c = contador(t), e = estTema(t.estado), at = atrasado(t), av = avanceT(t), ar = area(t.area);
+  return '<div class="tb-card' + (mov ? ' mov' : '') + '" role="button" tabindex="0" data-act="tema" data-id="' + t.id + '"' + (mov ? ' data-drag="tab"' : '') +
+    ' style="border-left-color:' + (at ? 'var(--bad)' : colorCss(e.color)) + '" title="' + (mov ? 'Arrastrala a otra columna para cambiar el estado' : 'Abrir el tema') + '">' +
+    (mov ? '<span class="grip">' + ic('grip') + '</span>' : '') +
+    '<div class="cd">' + codTxt(codTema(t)) + esc(p.nombre) + ' › ' + esc(eje(pe.ejeId).nombre) + '</div>' +
+    '<div class="nm">' + esc(t.nombre) + '</div>' +
+    '<div class="meta">' + avatar(t.asignado) + '<span>' + esc(t.asignado ? nombreDe(t.asignado) : 'Sin asignar') + '</span>' + (ar ? '<span class="chip acc">' + esc(ar.nombre) + '</span>' : '') + '</div>' +
+    '<div class="meta" style="margin-top:5px">' + c.ter + '/' + c.tot + ' tareas · <span class="' + (at ? 'late' : '') + '">vence ' + fmtDM(t.fin) + (at ? ' · atrasado' : '') + '</span></div>' +
+    '<div class="pie"><div class="bar"><span style="width:' + av + '%"></span></div><b>' + av + '%</b></div></div>';
+}
+function viewTablero() {
+  const pr = proyectoActual();
+  let h = '<div class="wrap" style="max-width:none">';
+  if (!pr) return h + '<h1 class="title">Tablero</h1><div class="card empty">Todavía no hay un proyecto cargado.</div></div>';
+  const f = S.tb, o = opcionesFiltro(pr, f);
+  if (f.plan && !o.planes.some(p => p.id === f.plan)) f.plan = '';
+  if (f.eje && !o.ejes.some(x => x.id === f.eje)) f.eje = '';
+  h += '<h1 class="title">Tablero</h1><p class="subtitle">' + esc(pr.nombre) + ' · los temas por estado</p>';
+  h += '<div class="tb-tools">' + selFiltro('plan', f.plan, 'Todos los planes', o.planes) + selFiltro('eje', f.eje, 'Todos los ejes', o.ejes) +
+    (o.usaAreas ? selFiltro('area', f.area, 'Todas las áreas', o.areas) : '') +
+    (rol() !== 'visita' ? '<label class="chk-chip' + (f.mias ? ' on' : '') + '"><input type="checkbox" data-tb="mias"' + (f.mias ? ' checked' : '') + '>' + ic('check') + 'Solo mías</label>' : '') +
+    (rol() !== 'visita' ? '<span class="hint">' + ic('grip') + (esTactil() ? 'Mantené apretada una tarjeta tuya para moverla' : 'Arrastrá una tarjeta tuya a otra columna') + '</span>' : '') + '</div>';
+  const temas = filtrarTemas(temasProyecto(pr.id), Object.assign({}, f, { area: o.usaAreas ? f.area : '' })).sort((a, b) => a.fin.localeCompare(b.fin) || byNum(a, b));
+  const cols = S.data.catalogos.estadosTema.filter(e => e.activo).map(e => e.estado);
+  temas.forEach(t => { if (!cols.includes(t.estado)) cols.push(t.estado); });   // estado que ya no está en el catálogo: igual se ve
+  h += '<div class="tb" data-keep="tb">' + cols.map(est => {
+    const e = estTema(est), L = temas.filter(t => t.estado === est);
+    return '<section class="tb-col" data-estado="' + esc(est) + '" aria-label="' + esc(est) + '"><div class="tb-head"><span class="dot" style="background:' + colorCss(e.color) + '"></span>' + esc(est) + '<span class="n">' + L.length + '</span></div>' +
+      '<div class="tb-list" data-keep="tbl-' + esc(est) + '">' + (L.length ? L.map(t => tbCard(t, canTema(t))).join('') : '<div class="tb-empty">Sin temas</div>') + '</div></section>';
+  }).join('') + '</div>';
+  return h + '</div>';
+}
+
+/* =====================================================================
+   v1.2.0 · PIZARRA verde escuela (mecanismo del Pizarrón del Anotador v1.1.0).
+   NO SE GUARDA: lo armado vive en la memoria de la app; se borra con "Borrar pizarra" o al cerrar la app.
+   Solo compu y tablet. La tarjeta es el Tema real: un toque abre el detalle (con los permisos de siempre).
+   ===================================================================== */
+const PZ_W = 224, PZ_H = 130;
+S.pz = { items: [], cerrada: false, plan: '', eje: '', q: '', pega: null };
+function rotPz(id) { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) | 0; return ((Math.abs(h) % 61) - 30) / 10; }   // -3° a 3°, fija por tema
+const pzItems = () => S.pz.items.filter(x => { const t = tema(x.id); return t && visibleTema(t); });
+function pzMini(t) {
+  const e = estTema(t.estado);
+  return '<div class="pz-mini" data-drag="mini" data-id="' + t.id + '" style="border-left-color:' + colorCss(e.color) + '" title="Arrastralo a la pizarra">' +
+    '<div class="t">' + codTxt(codTema(t)) + esc(t.nombre) + '</div><div class="r">' + esc(e.estado) + ' · ' + avanceT(t) + '% · ' + esc(t.asignado ? nombreDe(t.asignado) : 'Sin asignar') + '</div></div>';
+}
+function pzNotaHtml(t) {
+  const { pe, p } = temaPadres(t), e = estTema(t.estado), c = contador(t), av = avanceT(t), at = atrasado(t), rot = rotPz(t.id), col = colorCss(e.color);
+  return '<div class="pz-nota' + (S.pz.pega === t.id ? ' pega' : '') + '" data-pz="' + t.id + '" style="--rot:rotate(' + rot + 'deg);transform:rotate(' + rot + 'deg);--iman:' + col + '">' +
+    '<div class="pz-franja" data-drag="pz" data-id="' + t.id + '" style="background:color-mix(in srgb,' + col + ' 24%,#fffdf5)" title="Mover desde acá">' + ic('grip') +
+      '<span class="e">' + esc(e.estado) + '</span><button class="pz-sacar" data-act="pzSacar" data-id="' + t.id + '" title="Sacar de la pizarra" aria-label="Sacar de la pizarra">' + ic('x') + '</button></div>' +
+    '<div class="pz-cuerpo" data-act="tema" data-id="' + t.id + '" role="button" tabindex="0">' +
+      '<div class="nm">' + esc(t.nombre) + '</div><div class="sb">' + codTxt(codTema(t)) + esc(p.nombre) + ' › ' + esc(eje(pe.ejeId).nombre) + '</div>' +
+      '<div class="meta">' + avatar(t.asignado) + '<span>' + esc(t.asignado ? nombreDe(t.asignado) : 'Sin asignar') + '</span></div>' +
+      '<div class="meta"><span>' + c.ter + '/' + c.tot + ' tareas</span><span class="' + (at ? 'late' : '') + '">· vence ' + fmtDM(t.fin) + (at ? ' · atrasado' : '') + '</span></div>' +
+      '<div class="pie"><div class="bar"><span style="width:' + av + '%"></span></div><b>' + av + '%</b></div></div></div>';
+}
+function viewPizarra() {
+  const pr = proyectoActual();
+  let h = '<div class="wrap" style="max-width:none">';
+  if (!pr) return h + '<h1 class="title">Pizarra</h1><div class="card empty">Todavía no hay un proyecto cargado.</div></div>';
+  const puestas = pzItems(), ids = new Set(puestas.map(x => x.id));
+  const f = { plan: S.pz.plan, eje: S.pz.eje, area: '', mias: false }, o = opcionesFiltro(pr, f);
+  if (S.pz.plan && !o.planes.some(p => p.id === S.pz.plan)) S.pz.plan = f.plan = '';
+  if (S.pz.eje && !o.ejes.some(x => x.id === S.pz.eje)) S.pz.eje = f.eje = '';
+  const q = S.pz.q.trim().toLowerCase();
+  const band = filtrarTemas(temasProyecto(pr.id), f).filter(t => !ids.has(t.id) && (!q || (codTema(t) + ' ' + t.nombre).toLowerCase().includes(q)))
+    .sort((a, b) => codTema(a).localeCompare(codTema(b), undefined, { numeric: true }));
+  h += '<div class="pz-top"><h1 class="title">Pizarra</h1><span class="cnt">' + puestas.length + ' en la pizarra</span>' +
+    '<span class="nota-tmp">Para reuniones y videollamadas. No se guarda.</span><span class="grow"></span>' +
+    '<button class="btn sm" data-act="pzFull">' + ic('full') + 'Pantalla completa</button>' +
+    '<button class="btn sm" data-act="pzBorrar"' + (puestas.length ? '' : ' disabled') + '>' + ic('eraser') + 'Borrar pizarra</button></div>';
+  h += '<button class="btn sm pz-salir" data-act="pzFull">' + ic('x') + 'Salir de pantalla completa</button>';
+  h += '<div class="pz-wrap"><aside class="pz-band' + (S.pz.cerrada ? ' cerrada' : '') + '" id="pzBand">' +
+    '<div class="pz-band-cab"><button class="mini-btn" data-act="pzBand" title="' + (S.pz.cerrada ? 'Abrir la barra' : 'Cerrar la barra') + '" aria-label="' + (S.pz.cerrada ? 'Abrir la barra' : 'Cerrar la barra') + '">' + ic(S.pz.cerrada ? 'colR' : 'colL') + '</button>' +
+      '<span class="t">Temas</span><span class="n">' + band.length + '</span></div>' +
+    '<div class="pz-band-fil">' + selFiltro('pzPlan', S.pz.plan, 'Todos los planes', o.planes) + selFiltro('pzEje', S.pz.eje, 'Todos los ejes', o.ejes) +
+      '<input class="input" data-inp="pzq" placeholder="Buscar tema" value="' + esc(S.pz.q) + '"></div>' +
+    '<div class="pz-band-lista" id="pzLista" data-keep="pzl">' + (band.length ? band.map(pzMini).join('') : '<div class="pz-band-vacia">' + (temasProyecto(pr.id).length ? 'No quedan temas con ese filtro: ya están todos en la pizarra.' : 'Este proyecto todavía no tiene temas.') + '</div>') + '</div>' +
+    '<div class="pz-band-pie">Arrastrá un tema a la pizarra. Para sacarlo, traelo de vuelta acá o tocá la ✕.</div></aside>' +
+    '<div class="pizarra" id="pizarra"><div class="pz-tiza">' + esc(pr.nombre) + '<small>' + fmtD(hoyStr()) + '</small></div>' +
+      (puestas.length ? '' : '<div class="pz-vacia">Arrastrá un tema de la barra y soltalo acá</div>') +
+      puestas.map(x => pzNotaHtml(tema(x.id))).join('') + '</div></div>';
+  return h + '</div>';
+}
+/* Ubica las notas (posición en fracción de la pizarra, 0 a 1: se ve igual si cambia el tamaño de la ventana) */
+function layoutPizarra() {
+  const pz = $('#pizarra'); if (!pz) return;
+  const W = pz.clientWidth, H = pz.clientHeight;
+  pzItems().forEach((x, i) => {
+    const el = pz.querySelector('.pz-nota[data-pz="' + x.id + '"]'); if (!el) return;
+    el.style.left = (clamp(x.fx) * Math.max(0, W - PZ_W)) + 'px';
+    el.style.top = (clamp(x.fy) * Math.max(0, H - PZ_H)) + 'px';
+    el.style.zIndex = 10 + i;
+  });
+  S.pz.pega = null;
+}
+function pzPoner(id, fx, fy) {
+  S.pz.items = S.pz.items.filter(x => x.id !== id);
+  S.pz.items.push({ id, fx: clamp(fx), fy: clamp(fy) });     // el último queda arriba
+}
+async function pzPantallaCompleta() {
+  const on = !document.body.classList.contains('pz-full');
+  document.body.classList.toggle('pz-full', on);
+  try {
+    if (on && document.documentElement.requestFullscreen && !document.fullscreenElement) await document.documentElement.requestFullscreen();
+    if (!on && document.fullscreenElement && document.exitFullscreen) await document.exitFullscreen();
+  } catch (e) { /* el navegador no lo permite: queda igual la vista sin menús */ }
+  render();
+}
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('pz-full')) { document.body.classList.remove('pz-full'); if (appVisible()) render(); } });
+
+/* =====================================================================
+   v1.2.0 · ARRASTRE (Tablero y Pizarra). Pointer events: mouse, lápiz y dedo.
+   ===================================================================== */
+const LARGO_MS = 350;     // dedo: mantener apretado antes de mover (si no, es scroll)
+let ARR = null, suprimirClick = 0;
+function arrFin(limpiar) {
+  if (!ARR) return;
+  clearTimeout(ARR.timer); cancelAnimationFrame(ARR.raf);
+  if (ARR.ghost) ARR.ghost.remove();
+  document.body.classList.remove('arrastrando');
+  document.querySelectorAll('.sobre').forEach(x => x.classList.remove('sobre'));
+  ARR = null;
+  if (limpiar) render();
+}
+document.addEventListener('pointerdown', e => {
+  if (ARR || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  const el = e.target.closest('[data-drag]'); if (!el || e.target.closest('.pz-sacar')) return;
+  const kind = el.dataset.drag, id = el.dataset.id || (el.closest('[data-id]') || {}).dataset.id;
+  if (kind === 'tab' && !canTema(tema(id))) return;
+  const card = kind === 'pz' ? el.closest('.pz-nota') : el;
+  const r = card.getBoundingClientRect();
+  ARR = { kind, id, el: card, pid: e.pointerId, tipo: e.pointerType, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width, activo: false, timer: null, raf: 0 };
+  // dedo sobre una tarjeta del tablero o de la barra: mantener apretado (así el scroll sigue funcionando)
+  if (e.pointerType === 'touch' && kind !== 'pz') ARR.timer = setTimeout(() => { if (ARR && !ARR.activo) { arrActivar(); if (navigator.vibrate) try { navigator.vibrate(15); } catch (x) {} } }, LARGO_MS);
+  if (kind === 'pz') e.preventDefault();
+});
+document.addEventListener('pointermove', e => {
+  if (!ARR || e.pointerId !== ARR.pid) return;
+  ARR.x = e.clientX; ARR.y = e.clientY;
+  const d = Math.hypot(e.clientX - ARR.x0, e.clientY - ARR.y0);
+  if (!ARR.activo) {
+    if (ARR.tipo === 'touch' && ARR.kind !== 'pz') { if (d > 8) arrFin(false); return; }   // se movió antes de tiempo: era un scroll
+    if (d < 5) return;
+    arrActivar();
+  }
+  arrMover();
+});
+document.addEventListener('pointerup', e => { if (ARR && e.pointerId === ARR.pid) arrSoltar(); });
+document.addEventListener('pointercancel', e => { if (ARR && e.pointerId === ARR.pid) arrFin(ARR.activo); });
+document.addEventListener('touchmove', e => { if (ARR && ARR.activo) e.preventDefault(); }, { passive: false });
+document.addEventListener('contextmenu', e => { if (ARR || e.target.closest('[data-drag]')) e.preventDefault(); });
+document.addEventListener('dragstart', e => { if (e.target.closest && e.target.closest('[data-drag]')) e.preventDefault(); });
+
+function arrActivar() {
+  const a = ARR; a.activo = true;
+  document.body.classList.add('arrastrando');
+  try { window.getSelection().removeAllRanges(); } catch (x) {}
+  if (a.kind === 'pz') { a.el.classList.add('levantada'); return; }
+  let g;
+  if (a.kind === 'tab') { g = a.el.cloneNode(true); g.style.width = a.w + 'px'; g.classList.add('drag-ghost'); }
+  else { const w = document.createElement('div'); w.innerHTML = pzNotaHtml(tema(a.id)); g = w.firstChild; g.classList.add('pz-ghost'); a.dx = 40; a.dy = 14; }
+  g.removeAttribute('data-act'); g.removeAttribute('data-drag'); g.style.transform = '';
+  document.body.appendChild(g); a.ghost = g;
+  a.el.classList.add('origen');
+  const loop = () => { if (!ARR || !ARR.activo) return; arrAutoScroll(); ARR.raf = requestAnimationFrame(loop); };
+  a.raf = requestAnimationFrame(loop);
+  arrMover();
+}
+function bajo(x, y, sel) { const els = document.elementsFromPoint(x, y); for (const el of els) { const m = el.closest && el.closest(sel); if (m) return m; } return null; }
+const dentro = (el, x, y) => { if (!el) return false; const r = el.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; };
+function arrMover() {
+  const a = ARR; if (!a || !a.activo) return;
+  if (a.ghost) { a.ghost.style.left = (a.x - a.dx) + 'px'; a.ghost.style.top = (a.y - a.dy) + 'px'; }
+  document.querySelectorAll('.sobre').forEach(x => x.classList.remove('sobre'));
+  if (a.kind === 'tab') { const c = bajo(a.x, a.y, '.tb-col'); if (c && c.dataset.estado !== (tema(a.id) || {}).estado) c.classList.add('sobre'); }
+  else if (a.kind === 'mini') { const pz = $('#pizarra'); if (dentro(pz, a.x, a.y)) pz.classList.add('sobre'); }
+  else {
+    const pz = $('#pizarra'), r = pz.getBoundingClientRect();
+    a.el.style.left = (a.x - r.left - a.dx) + 'px'; a.el.style.top = (a.y - r.top - a.dy) + 'px';
+    if (!S.pz.cerrada && dentro($('#pzBand'), a.x, a.y)) $('#pzLista').classList.add('sobre');
+  }
+}
+/* Cerca del borde: el tablero corre de costado y la columna (o la página) hacia arriba/abajo */
+function arrAutoScroll() {
+  const a = ARR; if (!a || a.kind !== 'tab') return;
+  const tb = document.querySelector('.tb'); if (!tb) return;
+  const r = tb.getBoundingClientRect(), M = 46, V = esCelular() ? 10 : 14;
+  if (a.x < r.left + M) tb.scrollLeft -= V; else if (a.x > r.right - M) tb.scrollLeft += V;
+  const lista = bajo(a.x, a.y, '.tb-list');
+  if (lista) { const rl = lista.getBoundingClientRect(); if (a.y < rl.top + 30) lista.scrollTop -= V / 2; else if (a.y > rl.bottom - 30) lista.scrollTop += V / 2; }
+  if (a.y > innerHeight - 50) scrollBy(0, V); else if (a.y < 80) scrollBy(0, -V);
+}
+function arrSoltar() {
+  const a = ARR;
+  if (!a.activo) { arrFin(false); return; }                 // fue un toque/clic: lo maneja el click (abrir el tema)
+  suprimirClick = Date.now();
+  const t = tema(a.id);
+  if (a.kind === 'tab') {
+    const c = bajo(a.x, a.y, '.tb-col');
+    arrFin(false);
+    if (t && c && c.dataset.estado && c.dataset.estado !== t.estado && canTema(t)) {
+      encolar('tema', t.id, { estado: c.dataset.estado }, 'Estado de «' + t.nombre.slice(0, 40) + '» (tablero)');
+      toast('«' + t.nombre.slice(0, 40) + '» → ' + c.dataset.estado);
+    } else render();
+    return;
+  }
+  const pz = $('#pizarra'), r = pz.getBoundingClientRect();
+  const W = Math.max(1, r.width - PZ_W), H = Math.max(1, r.height - PZ_H);
+  const fx = (a.x - r.left - a.dx) / W, fy = (a.y - r.top - a.dy) / H;
+  if (a.kind === 'mini') {
+    const enPz = dentro(pz, a.x, a.y);
+    arrFin(false);
+    if (enPz) { pzPoner(a.id, fx, fy); S.pz.pega = a.id; }
+    render(); return;
+  }
+  const aBarra = !S.pz.cerrada && dentro($('#pzBand'), a.x, a.y);
+  arrFin(false);
+  if (aBarra) { S.pz.items = S.pz.items.filter(x => x.id !== a.id); toast('Volvió a la barra'); }
+  else pzPoner(a.id, fx, fy);
+  render();
+}
+
+/* =====================================================================
    Formularios del administrador (estructura)
    ===================================================================== */
 function formBase(titulo, cuerpo, idForm, extraBtns) {
@@ -999,15 +1397,15 @@ function fmtVal(campo, v) {
   return v;
 }
 function teHtml(e) {
-  const icn = { cambio: 'edit', comentario: 'msg', tarea: 'check', alta: 'plus', adjunto: 'clip' }[e.tipo] || 'flag';
+  const icn = e.tipo === 'adjunto' && e.campo === 'vinculo' ? 'link' : ({ cambio: 'edit', comentario: 'msg', tarea: 'check', alta: 'plus', adjunto: 'clip' }[e.tipo] || 'flag');
   let x = '';
   if (e.tipo === 'comentario') x = '<div class="ob">' + esc(e.texto) + '</div>';
   else if (e.tipo === 'tarea') x = '<div class="x">Registró una tarea ' + chipEstado(estTarea(e.despues)) + '</div><div class="ob">' + esc(e.texto) + '</div>';
-  else if (e.tipo === 'adjunto') x = '<div class="x">Subió un adjunto: <b>' + esc(e.texto) + '</b></div>';
+  else if (e.tipo === 'adjunto') x = e.campo === 'vinculo' ? '<div class="x">Agregó un vínculo: <a href="' + esc(hrefSeguro(e.despues)) + '" target="_blank" rel="noopener"><b>' + esc(e.texto) + '</b></a></div>' : '<div class="x">Subió un adjunto: <b>' + esc(e.texto) + '</b></div>';
   else if (e.tipo === 'alta') x = '<div class="x">' + esc(e.texto) + '</div>';
   else {
     const ta = e.entidad === 'tarea' ? tarea(e.entidadId) : null, ad = e.entidad === 'adjunto' ? adjunto(e.entidadId) : null;
-    const pref = ta ? 'Tarea «' + esc(ta.descripcion.slice(0, 60)) + '» · ' : ad ? 'Adjunto «' + esc(ad.nombre) + '» · ' : '';
+    const pref = ta ? 'Tarea «' + esc(ta.descripcion.slice(0, 60)) + '» · ' : ad ? (ad.tipo === 'vinculo' ? 'Vínculo «' : 'Adjunto «') + esc(ad.nombre) + '» · ' : '';
     x = '<div class="x">' + pref + '<b>' + esc(CAMPO_TXT[e.campo] || e.campo) + '</b>: ' + esc(fmtVal(e.campo, e.antes)) + ' → ' + esc(fmtVal(e.campo, e.despues)) + '</div>' +
       (e.texto ? '<div class="ob' + (/^No aplicado/.test(e.texto) ? ' muted' : '') + '">' + esc(e.texto) + '</div>' : '');
   }
@@ -1042,15 +1440,19 @@ function openTema(id, mantener) {
     (x.asignado ? ' · asignada a <b>' + esc(nombreDe(x.asignado)) + '</b>' : '') + (x.activo ? '' : ' · oculta') + '</div></div>' +
     '<div class="row" style="gap:6px">' + chipEstado(estTarea(x.estado)) + (canTareaEstado(x) ? '<button class="mini-btn" data-act="editTarea" data-id="' + x.id + '" title="Editar tarea" aria-label="Editar tarea">' + ic('edit') + '</button>' : '') + '</div></div>').join('')
     : '<div class="empty small">Todavía no hay tareas registradas.</div>') + '</div>';
-  h += '<div class="row" style="justify-content:space-between;margin:18px 2px 8px"><span class="sec" style="margin:0">Adjuntos (' + adjs.filter(x => x.activo).length + ')</span>' +
-    (ed && t.activo ? '<label class="btn sm" for="fAdj">' + ic('upload') + 'Subir archivos</label><input type="file" id="fAdj" multiple class="hidden" data-id="' + t.id + '">' : '') + '</div>' +
-    '<div class="card" id="adjCard">' + (adjs.length ? adjs.map(x =>
-      '<div class="adj' + (x.activo ? '' : ' muted') + '"><span class="ic">' + ic('clip') + '</span><div><a class="nm" href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.nombre) + '</a>' +
-      '<div class="u">' + fmtTam(x.tamano) + ' · ' + esc(nombreDe(x.usuario)) + ' · ' + fmtD(String(x.fecha).slice(0, 10)) + (x.activo ? '' : ' · oculto') + '</div></div>' +
-      '<div class="row" style="gap:4px"><a class="mini-btn" href="' + esc(x.url) + '" target="_blank" rel="noopener" title="Ver" aria-label="Ver">' + ic('eye') + '</a>' +
-      '<a class="mini-btn" href="' + esc(urlDescarga(x)) + '" target="_blank" rel="noopener" title="Descargar" aria-label="Descargar">' + ic('download') + '</a>' +
-      (ed ? '<button class="mini-btn" data-act="ocultar" data-ent="adjunto" data-id="' + x.id + '" data-v="' + (x.activo ? '0' : '1') + '" title="' + (x.activo ? 'Ocultar' : 'Mostrar') + '" aria-label="' + (x.activo ? 'Ocultar' : 'Mostrar') + '">' + ic(x.activo ? 'x' : 'eye') + '</button>' : '') + '</div></div>').join('')
-    : '<div class="empty small">Sin adjuntos.' + (ed ? ' Se pueden subir archivos de hasta ' + CONFIG.MAX_ADJUNTO_MB + ' MB (con conexión).' : '') + '</div>') + '<div class="small muted" id="adjMsg" style="padding:0 12px 8px"></div></div>';
+  h += '<div class="row wrapr" style="justify-content:space-between;margin:18px 2px 8px"><span class="sec" style="margin:0">Adjuntos y vínculos (' + adjs.filter(x => x.activo).length + ')</span>' +
+    (ed && t.activo ? '<span class="adj-btns"><label class="btn sm" for="fAdj">' + ic('upload') + 'Subir archivos</label><input type="file" id="fAdj" multiple class="hidden" data-id="' + t.id + '">' +
+      '<button class="btn sm" data-act="vinculo" data-id="' + t.id + '">' + ic('link') + 'Agregar vínculo</button></span>' : '') + '</div>' +
+    '<div class="card" id="adjCard">' + (adjs.length ? adjs.map(x => {
+      const vin = x.tipo === 'vinculo', href = esc(hrefSeguro(x.url));
+      return '<div class="adj' + (x.activo ? '' : ' muted') + '"><span class="ic' + (vin ? ' lk' : '') + '">' + ic(vin ? 'link' : 'clip') + '</span><div><a class="nm" href="' + href + '" target="_blank" rel="noopener">' + esc(x.nombre) + '</a>' +
+        '<div class="u">' + (vin ? esc(hostDe(x.url)) : fmtTam(x.tamano)) + ' · ' + esc(nombreDe(x.usuario)) + ' · ' + fmtD(String(x.fecha).slice(0, 10)) + (x.activo ? '' : ' · oculto') + '</div></div>' +
+        '<div class="row" style="gap:4px">' + (vin ? '<a class="mini-btn" href="' + href + '" target="_blank" rel="noopener" title="Abrir" aria-label="Abrir">' + ic('ext') + '</a>'
+          : '<a class="mini-btn" href="' + href + '" target="_blank" rel="noopener" title="Ver" aria-label="Ver">' + ic('eye') + '</a>' +
+            '<a class="mini-btn" href="' + esc(urlDescarga(x)) + '" target="_blank" rel="noopener" title="Descargar" aria-label="Descargar">' + ic('download') + '</a>') +
+        (ed ? '<button class="mini-btn" data-act="ocultar" data-ent="adjunto" data-id="' + x.id + '" data-v="' + (x.activo ? '0' : '1') + '" title="' + (x.activo ? 'Ocultar' : 'Mostrar') + '" aria-label="' + (x.activo ? 'Ocultar' : 'Mostrar') + '">' + ic(x.activo ? 'x' : 'eye') + '</button>' : '') + '</div></div>';
+    }).join('')
+    : '<div class="empty small">Sin adjuntos ni vínculos.' + (ed ? ' Archivos de hasta ' + CONFIG.MAX_ADJUNTO_MB + ' MB (con conexión); los vínculos se pueden agregar también sin conexión.' : '') + '</div>') + '<div class="small muted" id="adjMsg" style="padding:0 12px 8px"></div></div>';
   h += '<div class="sec">Línea de tiempo</div><div class="card pad"><div class="field" style="margin:0"><label for="fCom" class="small">Comentario público (lo ven todos)</label><textarea class="input" id="fCom" rows="2" placeholder="Escribí un comentario"></textarea>' +
     '<div class="err" id="eCom"></div><div class="acts" style="margin-top:0"><button class="btn sm" data-act="comentar" data-id="' + t.id + '">' + ic('msg') + 'Comentar</button></div></div>' +
     '<div class="tl" style="margin-top:6px">' + (hist.length ? hist.slice(0, 200).map(teHtml).join('') : '<div class="empty small">Sin actividad todavía.</div>') + '</div></div>';
@@ -1086,6 +1488,41 @@ async function subirAdjuntos(temaId, files) {
   if (ok) toast(ok === 1 ? 'Adjunto subido' : ok + ' adjuntos subidos');
 }
 
+/* ---------------- v1.2.0 · Vínculos: viajan por la cola (también sin conexión) ---------------- */
+const esUrl = u => /^https?:\/\/[^\s]+\.[^\s]+/i.test(u) && !/\s/.test(u);
+const hrefSeguro = u => /^https?:\/\//i.test(String(u || '')) ? u : '#';
+function hostDe(u) { try { const x = new URL(u); return x.hostname.replace(/^www\./, ''); } catch (e) { return ''; } }
+function nombreVinculo(u) {
+  try {
+    const x = new URL(u), host = x.hostname.replace(/^www\./, '');
+    if (/docs\.google\.com$/.test(x.hostname)) { const k = (x.pathname.split('/')[1] || ''); return ({ document: 'Documento de Google', spreadsheets: 'Planilla de Google', presentation: 'Presentación de Google', forms: 'Formulario de Google' }[k]) || 'Google Docs'; }
+    if (/drive\.google\.com$/.test(x.hostname)) return 'Archivo en Drive';
+    if (/youtube\.com$|youtu\.be$/.test(x.hostname)) return 'Video de YouTube';
+    const p = decodeURIComponent(x.pathname).split('/').filter(Boolean).pop();
+    return p ? host + ' › ' + p.slice(0, 60) : host;
+  } catch (e) { return u.slice(0, 80); }
+}
+function formVinculo(temaId) {
+  const t = tema(temaId);
+  openModal('<h2>Agregar vínculo</h2><div class="small muted">' + codTxt(codTema(t)) + esc(t.nombre) + '</div>' +
+    '<form id="fVin" style="margin-top:12px"><div class="field"><label for="viU">Dirección (URL)</label><input class="input" id="viU" type="text" inputmode="url" autocapitalize="off" spellcheck="false" autocomplete="off" required maxlength="2000" placeholder="https://docs.google.com/…"></div>' +
+    '<div class="field"><label for="viN">Nombre (opcional)</label><input class="input" id="viN" maxlength="150" placeholder="Si lo dejás vacío, se arma solo"></div>' +
+    '<p class="small muted">Se guarda en este dispositivo y se sube solo: funciona también sin conexión.</p>' +
+    '<div class="err" id="fErr"></div><div class="acts"><button type="button" class="btn" data-act="volverTema" data-id="' + t.id + '">Cancelar</button><button class="btn primary">Guardar</button></div></form>');
+  $('#viU').focus();
+  $('#viU').addEventListener('blur', () => { const n = $('#viN'), u = normUrl($('#viU').value); if (n && !n.value.trim() && esUrl(u)) n.placeholder = nombreVinculo(u); });
+  onSubmit('fVin', () => {
+    const url = normUrl($('#viU').value);
+    if (!esUrl(url)) return 'Revisá la dirección: tiene que empezar con http:// o https://';
+    const nombre = ($('#viN').value.trim() || nombreVinculo(url)).slice(0, 150);
+    S.open = null;
+    encolar('adjunto', uid('AD'), { temaId: t.id, nombre, url, tipo: 'vinculo' }, 'Vínculo en ' + t.nombre.slice(0, 30) + ': ' + nombre.slice(0, 40));
+    toast('Vínculo agregado');
+    openTema(t.id);
+  });
+}
+function normUrl(v) { v = String(v || '').trim(); if (v && !/^[a-z][a-z0-9+.-]*:/i.test(v) && /^[^\s/]+\.[^\s]+/.test(v)) v = 'https://' + v; return v; }
+
 function formTarea(temaId, tareaId) {
   const x = tareaId ? tarea(tareaId) : null, t = tema(x ? x.temaId : temaId);
   const full = canTema(t);                       // asignado del tema o admin: edita todo · asignado de la tarea: solo el estado
@@ -1119,6 +1556,7 @@ function formTarea(temaId, tareaId) {
    Eventos (delegación)
    ===================================================================== */
 document.addEventListener('click', e => {
+  if (Date.now() - suprimirClick < 150) { e.preventDefault(); return; }   // v1.2.0: el clic que sigue a un arrastre no abre nada
   const b = e.target.closest('[data-act]'); if (!b) return;
   const act = b.dataset.act, id = b.dataset.id;
   switch (act) {
@@ -1145,6 +1583,11 @@ document.addEventListener('click', e => {
     case 'nuevaTarea': formTarea(id, null); break;
     case 'editTarea': formTarea(null, id); break;
     case 'volverTema': openTema(id); break;
+    case 'vinculo': formVinculo(id); break;
+    case 'pzSacar': S.pz.items = S.pz.items.filter(x => x.id !== id); render(); break;
+    case 'pzBorrar': if (S.pz.items.length && confirm('¿Borrar la pizarra? Se sacan todos los temas (no se toca ningún dato).')) { S.pz.items = []; render(); toast('Pizarra borrada'); } break;
+    case 'pzBand': S.pz.cerrada = !S.pz.cerrada; render(); break;
+    case 'pzFull': pzPantallaCompleta(); break;
     case 'ocultar': {
       const ent = b.dataset.ent, mostrar = b.dataset.v === '1';
       if (!mostrar && !confirm('¿Ocultar? No se borra nada: deja de verse y se puede volver a mostrar con "Ver ocultos".')) break;
@@ -1166,11 +1609,13 @@ document.addEventListener('click', e => {
   }
 });
 document.addEventListener('keydown', e => {
-  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('tk')) { e.preventDefault(); e.target.click(); }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && (e.target.classList.contains('tk') || e.target.classList.contains('tb-card') || e.target.classList.contains('pz-cuerpo'))) { e.preventDefault(); e.target.click(); }
+  if (e.key === 'Escape' && document.body.classList.contains('pz-full') && !document.fullscreenElement) pzPantallaCompleta();
 });
 document.addEventListener('input', e => {
   const el = e.target;
   if (el.dataset.inp === 'q') { S.q = el.value; const pos = el.selectionStart; render(); const n = document.querySelector('[data-inp="q"]'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }
+  else if (el.dataset.inp === 'pzq') { S.pz.q = el.value; const pos = el.selectionStart; render(); const n = document.querySelector('[data-inp="pzq"]'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }
   else if (el.dataset.out) { const o = document.getElementById(el.dataset.out); if (o) o.textContent = el.value + '%'; }
   else if (el.id === 'fCom') { const er = $('#eCom'); if (er) er.textContent = ''; }
 });
@@ -1178,6 +1623,13 @@ document.addEventListener('change', e => {
   if (e.target.dataset.sel === 'proyecto') { S.proyectoId = e.target.value; store.set('proyecto', S.proyectoId); S.col.clear(); render(); }
   else if (e.target.dataset.sel === 'estadoTema') { const t = tema(e.target.dataset.id); if (t && e.target.value !== t.estado) { encolar('tema', t.id, { estado: e.target.value }, 'Estado de «' + t.nombre.slice(0, 40) + '»'); toast('Estado del tema: ' + e.target.value); } }
   else if (e.target.id === 'fAdj') { subirAdjuntos(e.target.dataset.id, e.target.files); }
+  else if (e.target.dataset.tb) {                                           // v1.2.0: filtros del Tablero y de la Pizarra
+    const k = e.target.dataset.tb, v = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+    if (k === 'pzPlan') { S.pz.plan = v; S.pz.eje = ''; }
+    else if (k === 'pzEje') S.pz.eje = v;
+    else { S.tb[k] = v; if (k === 'plan') S.tb.eje = ''; guardarTb(); }
+    render();
+  }
 });
 
 /* =====================================================================
@@ -1204,6 +1656,9 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#btnMe').onclick = abrirCuenta;
   $('#sync').onclick = abrirPanelSync;
   $('#btnUpd').onclick = () => actualizarVersion($('#btnUpd'));
+  let rzT = null;
+  window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { if (appVisible() && S.view === 'pizarra') layoutPizarra(); }, 120); });
+  if (MQ_CEL.addEventListener) MQ_CEL.addEventListener('change', () => { if (appVisible()) render(); });
   boot();
 })();
 </script>
