@@ -6,7 +6,7 @@
 <title>MiPlan</title>
 <meta name="description" content="MiPlan — seguimiento de planes anuales">
 <meta name="theme-color" content="#26262a">
-<!-- MiPlan v1.4.0 -->
+<!-- MiPlan v1.5.0 -->
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -146,15 +146,35 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
 .kpi .v{font-family:var(--display);font-size:2rem;letter-spacing:.03em;line-height:1}
 .kpi .l{font-size:.8rem;color:var(--muted);margin-top:4px}
 
-/* ===================== Mis temas ===================== */
-.list{display:flex;flex-direction:column;gap:8px}
-.tk{display:flex;gap:12px;align-items:center;padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-left:5px solid var(--accent);border-radius:var(--radius);text-align:left;width:100%;cursor:pointer}
-.tk:hover{border-color:var(--accent)}
-.tk .cd{font-weight:700;font-size:.78rem;color:var(--accent-strong)}
-.tk .nm{font-weight:600}
-.tk .s{font-size:.8rem;color:var(--muted)}
-.tk .pc{font-family:var(--display);font-size:1.7rem;line-height:1;min-width:54px;text-align:right}
-.tk .side{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:none}
+/* ===================== Mis tareas (v1.5.0: estilo Google Tareas) ===================== */
+.mt-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--border);margin:0 -2px 12px;padding:0 2px}
+.mt-tabs::-webkit-scrollbar{display:none}
+.mt-tab{flex:none;border:0;background:transparent;padding:10px 14px 12px;font-weight:600;font-size:.86rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);border-bottom:3px solid transparent;display:flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap}
+.mt-tab.on{color:var(--accent-strong);border-bottom-color:var(--accent)}
+.mt-tab .n{background:var(--surface-2);color:var(--muted);border-radius:999px;padding:1px 8px;font-size:.78rem;letter-spacing:0}
+.mt-tab.on .n{background:var(--accent-soft);color:var(--accent-strong)}
+.mt-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:8px 4px 10px}
+.mt-head{display:flex;align-items:center;gap:8px;padding:10px 14px 6px;font-weight:700;font-size:1.02rem;text-transform:uppercase;letter-spacing:.03em}
+.mt-tema{display:block;width:100%;text-align:left;border:0;background:transparent;padding:12px 14px 6px;cursor:pointer;border-radius:12px}
+.mt-tema:hover,.mt-txt:hover{background:var(--surface-2)}
+.mt-tema .nm{font-weight:700;font-size:1.02rem}
+.mt-tema .s{font-size:.8rem;color:var(--muted);margin-top:2px}
+.mt-tema .s.bad{color:var(--bad)}
+.mt-row{display:flex;align-items:flex-start;gap:10px;padding:2px 10px 2px 30px;transition:opacity .3s}
+.mt-chk{flex:none;width:30px;height:30px;margin-top:6px;border-radius:50%;border:2px solid var(--muted);background:transparent;padding:0;display:grid;place-items:center;color:transparent;cursor:pointer}
+.mt-chk svg{width:16px;height:16px}
+.mt-chk:hover{border-color:var(--accent);color:var(--accent)}
+.mt-chk:disabled{opacity:.35;cursor:default}
+.mt-row.hecho .mt-chk{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.mt-row.hecho .mt-txt .nm{text-decoration:line-through;color:var(--muted)}
+.mt-row.hecho{opacity:.45}
+.mt-txt{flex:1;min-width:0;text-align:left;border:0;background:transparent;padding:8px 8px;border-radius:12px;cursor:pointer}
+.mt-txt .nm{overflow-wrap:anywhere;font-size:.98rem}
+.mt-txt .s{font-size:.8rem;color:var(--muted);margin-top:2px;display:flex;align-items:center;gap:4px}
+.mt-txt .s.bad{color:var(--bad)}
+.mt-txt .s svg{width:13px;height:13px}
+.mt-vacio{padding:2px 14px 8px 44px;font-size:.84rem;color:var(--muted);font-style:italic}
+.toast .tbtn{pointer-events:auto;border:0;background:transparent;color:var(--accent-soft);font-weight:700;margin-left:14px;padding:0;cursor:pointer;text-decoration:underline}
 
 /* ===================== Árbol del plan ===================== */
 .tbl-wrap{overflow:auto;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}
@@ -532,7 +552,13 @@ body.arrastrando .tb{scroll-snap-type:none!important;scroll-behavior:auto}   /* 
 <script>
 'use strict';
 /* =====================================================================
-   MiPlan — PWA de seguimiento de planes anuales · v1.4.0 · 10-dic-2026
+   MiPlan — PWA de seguimiento de planes anuales · v1.5.0 · 14-dic-2026
+   v1.5.0 (pedidos de uso real; backend sin cambios, sigue MiPlan_v1.4.0.gs):
+     - "Mis temas" pasa a "Mis tareas", estilo Google Tareas: una pestaña por Plan, los Temas abiertos asignados
+       (por fecha de inicio, como el Gantt) y debajo sus Tareas no terminadas (por fecha). El círculo pasa la tarea
+       a terminada (con "Deshacer"); tocar el texto abre el detalle con "Volver a Mis tareas". No se cargan tareas ahí.
+     - Vista Plan: los temas de cada Plan › Eje se ordenan por fecha de inicio, como el Gantt.
+     - Nuevo tema: al cambiar el inicio, el fin toma la misma fecha.
    v1.4.0 (calendario):
      - Vista Reuniones (en "Más" en el celular): las crea y edita el administrador; usuarios habilitados tildados,
        externos con "+ Agregar participante" (quedan en contactos). Cancelar no borra el evento. Funciona sin conexión.
@@ -554,7 +580,7 @@ body.arrastrando .tb{scroll-snap-type:none!important;scroll-behavior:auto}   /* 
              atrasados, tabla por Eje (o por Plan) y Copiar resumen para WhatsApp o Correo (solo copian).
            · Actividad: línea de tiempo del Proyecto con filtros (plan, persona, tipo, período).
            · Lápiz Global v3.0.0 (lapiz.js, genérico): botón en el encabezado y en la Pizarra (también en pantalla completa).
-           · Celular: barra inferior Mis temas · Tablero · Dashboard · Plan · Más (Gantt y Actividad).
+           · Celular: barra inferior Mis tareas · Tablero · Dashboard · Plan · Más (Gantt y Actividad).
    v1.2.0 (etapa 2, primera parte):
            · Tablero: una columna por estado del Tema; el asignado y el administrador arrastran la tarjeta para
              cambiar el estado (dedo: mantener apretada). Filtros Plan, Eje, Área y "Solo mías".
@@ -574,7 +600,7 @@ body.arrastrando .tb{scroll-snap-type:none!important;scroll-behavior:auto}   /* 
    ===================================================================== */
 const CONFIG = {
   APP_NAME: 'MiPlan',                // parametrizable
-  APP_VERSION: '1.4.0',
+  APP_VERSION: '1.5.0',
   MAX_ADJUNTO_MB: 10,
   GAS_URL: 'https://script.google.com/macros/s/AKfycbym3WtpGwqZnN5bXdj7rpTfsKm_XRKBJDRLa-QfIMuWBvFMuHf9Jv8sOYH5EQR7WVFR/exec',
   LS: 'miplan_',
@@ -704,7 +730,7 @@ const esRevocada = r => r && r.motivo === 'sesion_invalida';
 const vacio = () => ({ me: null, usuarios: [], catalogos: { ejes: [], areas: [], estadosTema: [], estadosTarea: [] }, proyectos: [], planes: [], planEjes: [], temas: [], tareas: [], adjuntos: [], reuniones: [], contactos: [], historial: [] });
 const S = {
   data: store.get('data', null) || vacio(),
-  view: 'mis', proyectoId: store.get('proyecto', ''),
+  view: 'mis', misPlan: '', proyectoId: store.get('proyecto', ''),
   col: new Set(), q: '', verOcultos: false, verCod: store.get('verCodigos', false),
   open: null, panelSync: false
 };
@@ -1110,7 +1136,7 @@ function abrirCuenta() {
 /* =====================================================================
    Navegación
    ===================================================================== */
-const VIEWS = [{ id: 'mis', label: 'Mis temas', ic: 'mis' }, { id: 'plan', label: 'Plan', ic: 'plan' }, { id: 'tablero', label: 'Tablero', ic: 'board' },
+const VIEWS = [{ id: 'mis', label: 'Mis tareas', ic: 'mis' }, { id: 'plan', label: 'Plan', ic: 'plan' }, { id: 'tablero', label: 'Tablero', ic: 'board' },
   { id: 'gantt', label: 'Gantt', ic: 'gantt' }, { id: 'dashboard', label: 'Dashboard', ic: 'dash' }, { id: 'reuniones', label: 'Reuniones', ic: 'cal' }, { id: 'actividad', label: 'Actividad', ic: 'act' },
   { id: 'pizarra', label: 'Pizarra', ic: 'pizarra', soloCompu: true }];
 const NAV_ABAJO = ['mis', 'tablero', 'dashboard', 'plan'];                 // v1.3.0: barra inferior; el resto va en "Más"
@@ -1151,42 +1177,82 @@ function renderSafe() {
 }
 
 /* =====================================================================
-   MIS TEMAS
+   MIS TAREAS (v1.5.0: reemplaza a "Mis temas"; estilo Google Tareas)
+   Una pestaña por Plan · Temas abiertos asignados al usuario (por inicio, como el Gantt)
+   · debajo, sus Tareas no terminadas (por fecha) · el círculo pasa la tarea a terminada
    ===================================================================== */
-function temaCard(t) {
-  const { pe, p } = temaPadres(t), c = contador(t), e = estTema(t.estado), at = atrasado(t), av = avanceT(t);
-  return '<div class="tk" role="button" tabindex="0" data-act="tema" data-id="' + t.id + '" style="border-left-color:' + (at ? 'var(--bad)' : colorCss(e.color)) + '">' +
-    '<div class="grow"><div class="cd">' + codTxt(codTema(t)) + esc(p.nombre) + ' › ' + esc(eje(pe.ejeId).nombre) + '</div><div class="nm">' + esc(t.nombre) + '</div>' +
-    '<div class="row wrapr" style="margin-top:6px;gap:6px">' + chipEstado(e) + (at && !e.atrasa ? '<span class="chip" style="color:var(--bad)">atrasado</span>' : '') +
-    '<span class="chip">' + c.ter + '/' + c.tot + ' tareas</span><span class="s">vence ' + fmtDM(t.fin) + '</span></div>' +
-    '<div class="bar" style="margin-top:8px"><span style="width:' + av + '%"></span></div></div>' +
-    '<div class="side"><div class="pc">' + av + '%</div>' + (canTema(t) ? '<button class="btn sm primary" data-act="nuevaTarea" data-id="' + t.id + '">' + ic('plus') + 'Tarea</button>' : '') + '</div></div>';
+const porInicio = (a, b) => String(a.inicio).localeCompare(String(b.inicio)) || byNum(a, b);     // v1.5.0: mismo orden que el Gantt
+const porFechaTarea = (a, b) => String(a.fecha).localeCompare(String(b.fecha)) || String(a.fechaCarga).localeCompare(String(b.fechaCarga));
+const tareaAbierta = x => { const e = estTarea(x.estado); return x.activo && !e.cuentaTerminada && e.cuentaTotal !== false; };
+function estadoFinal() { const L = S.data.catalogos.estadosTarea; return (L.find(e => e.activo && e.cuentaTerminada) || L.find(e => e.cuentaTerminada) || {}).estado || ''; }
+function fechaRel(s) {
+  const n = dias(hoyStr(), s);
+  if (n === 0) return 'Hoy'; if (n === 1) return 'Mañana'; if (n === -1) return 'Ayer';
+  if (n < 0 && n > -15) return 'Hace ' + (-n) + ' días';
+  if (n > 1 && n < 7) return 'En ' + n + ' días';
+  return fmtD(s);
 }
-function tareaMiaCard(x) {
-  const t = tema(x.temaId);
-  return '<div class="tk" role="button" tabindex="0" data-act="editTarea" data-id="' + x.id + '" style="border-left-color:' + colorCss(estTarea(x.estado).color) + '">' +
-    '<div class="grow"><div class="cd">' + codTxt(codTema(t)) + esc(t.nombre) + '</div><div class="nm" style="overflow-wrap:anywhere">' + esc(x.descripcion) + '</div>' +
-    '<div class="row wrapr" style="margin-top:6px;gap:6px">' + chipEstado(estTarea(x.estado)) + '<span class="s">' + fmtD(x.fecha) + ' · cargada por ' + esc(nombreDe(x.usuario)) + '</span></div></div>' +
-    '<div class="side"><span class="btn sm">' + ic('edit') + 'Estado</span></div></div>';
+// Datos de la vista: [{ plan, temas: [{ t, tareas, mio }] , n }]
+function misGrupos(pr) {
+  const m = me().email, grupos = [];
+  planesDe(pr.id).filter(p => p.activo).forEach(p => {
+    const temas = [];
+    ejesDe(p.id).filter(pe => pe.activo).forEach(pe => temasDe(pe.id).forEach(t => {
+      if (!t.activo || estTema(t.estado).cierra) return;
+      const mio = t.asignado === m;
+      const tareas = tareasDe(t.id).filter(x => tareaAbierta(x) && (mio || x.asignado === m)).sort(porFechaTarea);
+      if (mio || tareas.length) temas.push({ t, tareas, mio });     // el tema asignado sale aunque no tenga tareas pendientes
+    }));
+    temas.sort((a, b) => porInicio(a.t, b.t));
+    if (temas.length) grupos.push({ plan: p, temas, n: temas.reduce((k, x) => k + x.tareas.length, 0) });
+  });
+  return grupos;
+}
+function misTareaRow(x) {
+  const ok = canTareaEstado(x), atr = x.fecha < hoyStr();
+  return '<div class="mt-row" data-row="' + x.id + '"><button class="mt-chk" data-act="misTilde" data-id="' + x.id + '" title="Marcar como terminada" aria-label="Marcar como terminada"' + (ok ? '' : ' disabled') + '>' + ic('check') + '</button>' +
+    '<button class="mt-txt" data-act="misTarea" data-id="' + x.id + '"><div class="nm">' + esc(x.descripcion) + '</div>' +
+    '<div class="s' + (atr ? ' bad' : '') + '">' + ic('cal') + esc(fechaRel(x.fecha)) + (x.estado ? ' · ' + esc(x.estado) : '') + '</div></button></div>';
 }
 function viewMis() {
   const m = me(), pr = proyectoActual();
-  let h = '<div class="wrap"><h1 class="title">Mis temas</h1><p class="subtitle">' + esc(m.nombre) + (pr ? ' · ' + esc(pr.nombre) : '') + '</p>';
+  let h = '<div class="wrap"><h1 class="title">Mis tareas</h1><p class="subtitle">' + esc(m.nombre) + (pr ? ' · ' + esc(pr.nombre) : '') + '</p>';
   if (rol() === 'visita') return h + '<div class="card empty">Con el rol de visita no tenés temas asignados.<br>Podés ver todo el plan y comentar.<br><br><button class="btn primary" data-act="nav" data-v="plan">Ver el plan</button></div></div>';
   if (!pr) return h + '<div class="card empty">Todavía no hay un proyecto cargado.' + (isAdmin() ? '<br><br><button class="btn primary" data-act="nav" data-v="plan">Ir al plan para crearlo</button>' : '') + '</div></div>';
-  const enProy = temasProyecto(pr.id);
-  const mios = enProy.filter(t => t.asignado === m.email).sort((a, b) => a.fin.localeCompare(b.fin));
-  const idsProy = new Set(enProy.map(t => t.id));
-  const tareasMias = S.data.tareas.filter(x => x.activo && x.asignado === m.email && idsProy.has(x.temaId) && !estTarea(x.estado).cuentaTerminada && estTarea(x.estado).cuentaTotal !== false)
-    .sort((a, b) => a.fecha.localeCompare(b.fecha));
-  if (!mios.length && !tareasMias.length) return h + '<div class="card empty">No tenés temas ni tareas asignadas en este proyecto.<br><br><button class="btn" data-act="nav" data-v="plan">Ver el plan completo</button></div></div>';
-  const cerrados = mios.filter(t => estTema(t.estado).cierra), abiertos = mios.filter(t => !estTema(t.estado).cierra);
-  const atr = abiertos.filter(atrasado), resto = abiertos.filter(t => !atrasado(t));
-  h += '<div class="kpis"><div class="card kpi"><div class="v">' + mios.length + '</div><div class="l">temas asignados</div></div><div class="card kpi"><div class="v dv-bad">' + atr.length + '</div><div class="l">atrasados</div></div>' +
-    '<div class="card kpi"><div class="v">' + r0(realDe(mios)) + '%</div><div class="l">avance de mis temas</div></div><div class="card kpi"><div class="v">' + tareasMias.length + '</div><div class="l">tareas asignadas abiertas</div></div></div>';
-  if (tareasMias.length) h += '<div class="sec">Tareas asignadas a mí (' + tareasMias.length + ')</div><div class="list">' + tareasMias.map(tareaMiaCard).join('') + '</div>';
-  [['Temas atrasados', atr], ['Temas en marcha', resto], ['Temas cerrados', cerrados]].forEach(([n, L]) => { if (L.length) h += '<div class="sec">' + n + ' (' + L.length + ')</div><div class="list">' + L.map(temaCard).join('') + '</div>'; });
-  return h + '</div>';
+  const G = misGrupos(pr);
+  if (!G.length) return h + '<div class="card empty">No tenés temas ni tareas pendientes en este proyecto.<br><br><button class="btn" data-act="nav" data-v="plan">Ver el plan completo</button></div></div>';
+  if (!G.some(g => g.plan.id === S.misPlan)) S.misPlan = G[0].plan.id;
+  const g = G.find(x => x.plan.id === S.misPlan);
+  h += '<div class="mt-tabs" role="tablist" data-keep="mtTabs">' + G.map(x => '<button class="mt-tab' + (x === g ? ' on' : '') + '" role="tab" data-act="misPlan" data-id="' + x.plan.id + '">' + esc(x.plan.nombre) + (x.n ? '<span class="n">' + x.n + '</span>' : '') + '</button>').join('') + '</div>';
+  h += '<div class="mt-card"><div class="mt-head">' + esc(g.plan.nombre) + '</div>';
+  g.temas.forEach(({ t, tareas, mio }) => {
+    const at = atrasado(t), pe = planEje(t.planEjeId);
+    h += '<button class="mt-tema" data-act="misTema" data-id="' + t.id + '"><div class="nm">' + codTxt(codTema(t)) + esc(t.nombre) + '</div>' +
+      '<div class="s' + (at ? ' bad' : '') + '">' + esc(eje(pe.ejeId).nombre) + ' · ' + fmtDM(t.inicio) + ' – ' + fmtDM(t.fin) + (at ? ' · atrasado' : '') + (mio ? '' : ' · tema de ' + esc(nombreDe(t.asignado))) + '</div></button>';
+    h += tareas.length ? tareas.map(misTareaRow).join('') : '<div class="mt-vacio">Sin tareas pendientes</div>';
+  });
+  return h + '</div></div>';
+}
+function misTilde(id, btn) {
+  const x = tarea(id), fin = estadoFinal();
+  if (!x || !canTareaEstado(x) || !fin || !tareaAbierta(x)) return;
+  const antes = x.estado, row = btn.closest('.mt-row');
+  if (row) row.classList.add('hecho');
+  btn.disabled = true;
+  setTimeout(() => {                           // se ve el tilde un instante y después sale de la lista
+    encolar('tarea', id, { estado: fin }, 'Tarea terminada: ' + x.descripcion.slice(0, 40));
+    toastAccion('Tarea terminada', 'Deshacer', () => { const y = tarea(id); if (y && y.estado === fin) encolar('tarea', id, { estado: antes }, 'Deshacer: ' + x.descripcion.slice(0, 40)); });
+  }, 450);
+}
+function toastAccion(msg, label, fn) {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  const b = document.createElement('button'); b.className = 'tbtn'; b.textContent = label;
+  b.addEventListener('click', ev => { ev.stopPropagation(); el.remove(); fn(); });
+  el.appendChild(b);
+  $('#toasts').appendChild(el);
+  setTimeout(() => el.remove(), 5000);
 }
 
 /* =====================================================================
@@ -1234,7 +1300,7 @@ function viewPlan() {
     if (S.col.has(p.id) && !q) return;
     if (!pes.length) rows += '<tr><td class="n muted" colspan="' + ncol + '" style="padding-left:58px">Este plan todavía no tiene ejes.' + (isAdmin() ? ' Usá el + del plan para agregar uno.' : '') + '</td></tr>';
     pes.forEach(pe => {
-      const ts = temasDe(pe.id).filter(ver);
+      const ts = temasDe(pe.id).filter(ver).sort(porInicio);                 // v1.5.0: por fecha, como el Gantt
       if (q && !ts.some(matchT)) return;
       rows += '<tr class="l2' + (pe.activo ? '' : ' oc') + '">' + codCell(codEje(pe)) +
         nombreCell(2, 'nEje', pe.id, '<span>' + esc(eje(pe.ejeId).nombre) + '</span>' + (pe.activo ? '' : ' <span class="chip off">oculto</span>')) +
@@ -1585,7 +1651,7 @@ function viewGantt() {
     filas += fila('gp', tog(p.id) + '<span class="nm">' + codTxt(codPlan(p)) + esc(p.nombre) + '</span>', barraGrupo(tp));
     if (ced.has(p.id)) return;
     ejesDe(p.id).filter(pe => pe.activo).forEach(pe => {
-      const te = tp.filter(t => t.planEjeId === pe.id).sort((a, b) => a.inicio.localeCompare(b.inicio) || byNum(a, b));
+      const te = tp.filter(t => t.planEjeId === pe.id).sort(porInicio);
       if (!te.length) return;
       filas += fila('ge', tog(pe.id) + '<span class="nm">' + codTxt(codEje(pe)) + esc(eje(pe.ejeId).nombre) + '</span>', barraGrupo(te));
       if (ced.has(pe.id)) return;
@@ -2008,6 +2074,7 @@ function formTema(planEjeId, id) {
     (t && t.baseInicio && (t.baseInicio !== t.inicio || t.baseFin !== t.fin) ? '<p class="small muted">Línea base: ' + fmtD(t.baseInicio) + ' – ' + fmtD(t.baseFin) + '</p>' : ''),
     'fTema', t ? btnOcultar('tema', t.id, t.activo) : ''), true);
   $('#tN').focus();
+  if (!t) $('#tI').addEventListener('change', () => { if ($('#tI').value) $('#tF').value = $('#tI').value; });   // v1.5.0: en un tema nuevo, el fin toma la fecha de inicio
   onSubmit('fTema', () => {
     const v = { nombre: $('#tN').value.trim(), inicio: $('#tI').value, fin: $('#tF').value, peso: Number($('#tP').value) || 0, asignado: $('#tA').value };
     if (p.usaAreas) v.area = $('#tR').value;
@@ -2072,7 +2139,7 @@ function openTema(id, mantener) {
   const hist = S.data.historial.filter(x => x.temaId === t.id && x.tipo !== 'sin_cambios').sort((x, y) => String(y.fecha).localeCompare(String(x.fecha)));
   const ests = S.data.catalogos.estadosTema.filter(x => x.activo || x.estado === t.estado);
   let h = '<div class="row wrapr mhead">' + (S.verCod ? '<span class="chip acc">' + codTema(t) + '</span>' : '') + chipEstado(e) + (ar ? '<span class="chip acc">' + esc(ar.nombre) + '</span>' : '') + (t.activo ? '' : '<span class="chip off">oculto</span>') +
-    '<span class="grow"></span><button class="btn sm" data-act="closeModal">Cerrar</button></div>';
+    '<span class="grow"></span><button class="btn sm" data-act="closeModal">' + (S.view === 'mis' ? 'Volver a Mis tareas' : 'Cerrar') + '</button></div>';
   h += '<h2 style="margin-top:8px">' + esc(t.nombre) + '</h2><div class="small muted">' + esc(p.nombre) + ' › ' + esc(eje(pe.ejeId).nombre) + '</div>';
   h += '<div class="kvg"><div><span>Asignado</span><b>' + esc(nombreDe(t.asignado)) + '</b></div><div><span>Fechas</span><b>' + fmtDM(t.inicio) + ' – ' + fmtD(t.fin) + '</b></div>' +
     '<div><span>Línea base</span><b>' + fmtDM(t.baseInicio) + ' – ' + fmtD(t.baseFin) + '</b></div><div><span>Avance / planificado</span><b>' + a + '% / ' + r0(plv) + '%</b></div>' +
@@ -2177,7 +2244,7 @@ function formVinculo(temaId) {
 }
 function normUrl(v) { v = String(v || '').trim(); if (v && !/^[a-z][a-z0-9+.-]*:/i.test(v) && /^[^\s/]+\.[^\s]+/.test(v)) v = 'https://' + v; return v; }
 
-function formTarea(temaId, tareaId) {
+function formTarea(temaId, tareaId, desdeMis) {        // v1.5.0: desdeMis = abierta desde Mis tareas (vuelve a la lista)
   const x = tareaId ? tarea(tareaId) : null, t = tema(x ? x.temaId : temaId);
   const full = canTema(t);                       // asignado del tema o admin: edita todo · asignado de la tarea: solo el estado
   const dis = full ? '' : ' disabled';
@@ -2196,7 +2263,7 @@ function formTarea(temaId, tareaId) {
       '<p class="small muted" style="margin:6px 0 0">Crea un evento sin invitados en el calendario del proyecto.' + ((proyectoActual() || {}).calendarId ? '' : ' El proyecto todavía no tiene calendario: se pasa cuando el administrador lo cree.') + '</p></div>' : '') +
     (full ? '' : '<p class="small muted">Como asignado de la tarea podés cambiar su estado. Lo demás lo cambia el asignado del tema o el administrador.</p>') +
     '<p class="small muted">El avance del tema se recalcula solo con el estado de sus tareas.</p>' +
-    '<div class="err" id="fErr"></div><div class="acts">' + (x && full ? btnOcultar('tarea', x.id, x.activo) : '') + '<button type="button" class="btn" data-act="volverTema" data-id="' + t.id + '">Cancelar</button><button class="btn primary">Guardar</button></div></form>');
+    '<div class="err" id="fErr"></div><div class="acts">' + (x && full ? btnOcultar('tarea', x.id, x.activo) : '') + '' + (desdeMis ? '<button type="button" class="btn" data-act="closeModal">Volver a Mis tareas</button>' : '<button type="button" class="btn" data-act="volverTema" data-id="' + t.id + '">Cancelar</button>') + '<button class="btn primary">Guardar</button></div></form>');
   (full ? $('#taD') : $('#taE')).focus();
   const terminado = () => (S.data.catalogos.estadosTarea.find(e => e.estado === $('#taE').value) || {}).cuentaTerminada;
   const calUi = () => { if (!full) return; $('#taCal').classList.toggle('hidden', !terminado()); $('#taCalH').classList.toggle('hidden', !$('#taC').checked); };
@@ -2210,7 +2277,7 @@ function formTarea(temaId, tareaId) {
     if (full && !/^\d{4}-\d{2}-\d{2}$/.test(v.fecha)) return 'Completá la fecha.';
     if (full && !v.descripcion) return 'Contá qué se hizo.';
     S.open = null;
-    if (x) { const c = camposCambiados(x, v); if (Object.keys(c).length) encolar('tarea', x.id, c, 'Tarea: ' + x.descripcion.slice(0, 40)); openTema(t.id); return; }
+    if (x) { const c = camposCambiados(x, v); if (desdeMis) closeModal(); if (Object.keys(c).length) encolar('tarea', x.id, c, 'Tarea: ' + x.descripcion.slice(0, 40)); if (!desdeMis) openTema(t.id); return; }
     encolar('tarea', uid('TA'), Object.assign({ temaId: t.id }, v), 'Tarea en ' + t.nombre.slice(0, 30) + ': ' + v.descripcion.slice(0, 40));
     toast('Tarea registrada');
     openTema(t.id);
@@ -2248,6 +2315,10 @@ document.addEventListener('click', e => {
     case 'editTema': formTema(null, id); break;
     case 'nuevaTarea': formTarea(id, null); break;
     case 'editTarea': formTarea(null, id); break;
+    case 'misPlan': S.misPlan = id; render(); break;                          // v1.5.0
+    case 'misTilde': misTilde(id, b); break;
+    case 'misTarea': formTarea(null, id, true); break;
+    case 'misTema': openTema(id); break;
     case 'volverTema': openTema(id); break;
     case 'vinculo': formVinculo(id); break;
     case 'lapiz': if (window.Lapiz) Lapiz.alternar(); break;
