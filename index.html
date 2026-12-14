@@ -6,7 +6,7 @@
 <title>MiPlan</title>
 <meta name="description" content="MiPlan — seguimiento de planes anuales">
 <meta name="theme-color" content="#26262a">
-<!-- MiPlan v1.5.0 -->
+<!-- MiPlan v1.5.1 -->
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -552,7 +552,8 @@ body.arrastrando .tb{scroll-snap-type:none!important;scroll-behavior:auto}   /* 
 <script>
 'use strict';
 /* =====================================================================
-   MiPlan — PWA de seguimiento de planes anuales · v1.5.0 · 14-dic-2026
+   MiPlan — PWA de seguimiento de planes anuales · v1.5.1 · 14-dic-2026
+   v1.5.1: Mis tareas muestra también las tareas en estados con CuentaTotal=FALSE (ej. Pendiente); solo oculta terminadas y canceladas.
    v1.5.0 (pedidos de uso real; backend sin cambios, sigue MiPlan_v1.4.0.gs):
      - "Mis temas" pasa a "Mis tareas", estilo Google Tareas: una pestaña por Plan, los Temas abiertos asignados
        (por fecha de inicio, como el Gantt) y debajo sus Tareas no terminadas (por fecha). El círculo pasa la tarea
@@ -600,7 +601,7 @@ body.arrastrando .tb{scroll-snap-type:none!important;scroll-behavior:auto}   /* 
    ===================================================================== */
 const CONFIG = {
   APP_NAME: 'MiPlan',                // parametrizable
-  APP_VERSION: '1.5.0',
+  APP_VERSION: '1.5.1',
   MAX_ADJUNTO_MB: 10,
   GAS_URL: 'https://script.google.com/macros/s/AKfycbym3WtpGwqZnN5bXdj7rpTfsKm_XRKBJDRLa-QfIMuWBvFMuHf9Jv8sOYH5EQR7WVFR/exec',
   LS: 'miplan_',
@@ -1183,7 +1184,8 @@ function renderSafe() {
    ===================================================================== */
 const porInicio = (a, b) => String(a.inicio).localeCompare(String(b.inicio)) || byNum(a, b);     // v1.5.0: mismo orden que el Gantt
 const porFechaTarea = (a, b) => String(a.fecha).localeCompare(String(b.fecha)) || String(a.fechaCarga).localeCompare(String(b.fechaCarga));
-const tareaAbierta = x => { const e = estTarea(x.estado); return x.activo && !e.cuentaTerminada && e.cuentaTotal !== false; };
+// v1.5.1: pendiente = todo lo que no cuenta como terminada, salvo cancelada (no depende de CuentaTotal, que el Sheet puede tener en FALSE para Pendiente)
+const tareaAbierta = x => x.activo && !estTarea(x.estado).cuentaTerminada && !/^cancel/i.test(String(x.estado || '').trim());
 function estadoFinal() { const L = S.data.catalogos.estadosTarea; return (L.find(e => e.activo && e.cuentaTerminada) || L.find(e => e.cuentaTerminada) || {}).estado || ''; }
 function fechaRel(s) {
   const n = dias(hoyStr(), s);
