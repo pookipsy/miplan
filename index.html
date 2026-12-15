@@ -6,7 +6,7 @@
 <title>MiPlan</title>
 <meta name="description" content="MiPlan — seguimiento de planes anuales">
 <meta name="theme-color" content="#26262a">
-<!-- MiPlan v1.5.1 -->
+<!-- MiPlan v1.6.0 -->
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -160,9 +160,9 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
 .mt-tema .nm{font-weight:700;font-size:1.02rem}
 .mt-tema .s{font-size:.8rem;color:var(--muted);margin-top:2px}
 .mt-tema .s.bad{color:var(--bad)}
-.mt-row{display:flex;align-items:flex-start;gap:10px;padding:2px 10px 2px 30px;transition:opacity .3s}
-.mt-chk{flex:none;width:30px;height:30px;margin-top:6px;border-radius:50%;border:2px solid var(--muted);background:transparent;padding:0;display:grid;place-items:center;color:transparent;cursor:pointer}
-.mt-chk svg{width:16px;height:16px}
+.mt-row{display:flex;align-items:flex-start;gap:8px;padding:2px 10px 2px 30px;transition:opacity .3s}
+.mt-chk{flex:none;width:20px;height:20px;margin-top:11px;border-radius:50%;border:2px solid var(--muted);background:transparent;padding:0;display:grid;place-items:center;color:transparent;cursor:pointer}
+.mt-chk svg{width:11px;height:11px}
 .mt-chk:hover{border-color:var(--accent);color:var(--accent)}
 .mt-chk:disabled{opacity:.35;cursor:default}
 .mt-row.hecho .mt-chk{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
@@ -313,6 +313,14 @@ a.mini-btn{text-decoration:none}
 .gt-mes{position:absolute;top:4px;height:20px;padding-left:6px;font-size:.78rem;font-weight:700;border-left:1px solid var(--border);white-space:nowrap;overflow:hidden}
 .gt-sem{position:absolute;top:26px;font-size:.66rem;color:var(--muted);padding-left:3px;border-left:1px solid color-mix(in srgb,var(--border) 80%,transparent);height:18px}
 .gt-vl{position:absolute;top:0;bottom:0;width:1px;background:var(--border);z-index:1;pointer-events:none}
+.gt-tools2{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:-4px 0 12px}
+.gt-tools2 .lb{font-size:.78rem;color:var(--muted);font-weight:600;margin-right:2px}
+.gt-pill{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--border);background:var(--surface);border-radius:999px;padding:4px 11px;font-size:.8rem;font-weight:600;color:var(--text);cursor:pointer}
+.gt-pill i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.gt-pill.off{opacity:.45;border-style:dashed;text-decoration:line-through}
+.gt-pill .n{color:var(--muted);font-weight:500}
+.gt-todos{border:0;background:transparent;color:var(--accent-strong);font-size:.8rem;font-weight:600;text-decoration:underline;cursor:pointer;padding:4px}
+.gt.fit{overflow-x:hidden}
 .gt-hoy{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--bad);z-index:2;pointer-events:none;opacity:.85}
 .gt-hoy::before{content:'hoy';position:absolute;top:2px;left:4px;font-size:.62rem;font-weight:800;color:var(--bad);text-transform:uppercase}
 .gt-bar{position:absolute;top:8px;height:16px;border-radius:5px;background:color-mix(in srgb,var(--c) 20%,var(--surface));border:1.5px solid var(--c);overflow:hidden;cursor:pointer;z-index:2}
@@ -552,7 +560,12 @@ body.arrastrando .tb{scroll-snap-type:none!important;scroll-behavior:auto}   /* 
 <script>
 'use strict';
 /* =====================================================================
-   MiPlan — PWA de seguimiento de planes anuales · v1.5.1 · 14-dic-2026
+   MiPlan — PWA de seguimiento de planes anuales · v1.6.0 · 15-dic-2026
+   v1.6.0 (mejoras de uso; backend sin cambios, sigue MiPlan_v1.4.0.gs):
+     - Mis tareas: círculos un 35 % más chicos (30 → 20 px).
+     - Gantt: selector de nivel Plan · Eje · Tema · Tarea (después se sigue abriendo/cerrando a mano);
+       pastillas por estado de Tema (todas prendidas, se combinan; se recuerdan); escala "Completo"
+       (todo el proyecto en el ancho de la pantalla; se reajusta al cambiar la ventana, salvo con el Lápiz abierto).
    v1.5.1: Mis tareas muestra también las tareas en estados con CuentaTotal=FALSE (ej. Pendiente); solo oculta terminadas y canceladas.
    v1.5.0 (pedidos de uso real; backend sin cambios, sigue MiPlan_v1.4.0.gs):
      - "Mis temas" pasa a "Mis tareas", estilo Google Tareas: una pestaña por Plan, los Temas abiertos asignados
@@ -601,7 +614,7 @@ body.arrastrando .tb{scroll-snap-type:none!important;scroll-behavior:auto}   /* 
    ===================================================================== */
 const CONFIG = {
   APP_NAME: 'MiPlan',                // parametrizable
-  APP_VERSION: '1.5.1',
+  APP_VERSION: '1.6.0',
   MAX_ADJUNTO_MB: 10,
   GAS_URL: 'https://script.google.com/macros/s/AKfycbym3WtpGwqZnN5bXdj7rpTfsKm_XRKBJDRLa-QfIMuWBvFMuHf9Jv8sOYH5EQR7WVFR/exec',
   LS: 'miplan_',
@@ -1168,6 +1181,11 @@ function render() {
   document.querySelectorAll('#main [data-keep]').forEach(el => { const k = keep[el.dataset.keep]; if (k) { el.scrollLeft = k[0]; el.scrollTop = k[1]; } });
   if (S.view === 'pizarra') layoutPizarra();
   if (S.view === 'gantt' && (gtPrimera || !keep.gt)) { gtPrimera = false; gtIrHoy(false); }
+  if (S.view === 'gantt' && S.gantt.escala === 'fit') {                    // v1.6.0: "Completo" se ajusta al ancho real (una pasada más si hace falta)
+    const el = $('#gt'), inn = el && el.querySelector('.gt-in');
+    if (el && inn && !gtFitOk && Math.abs(el.clientWidth - inn.offsetWidth) > 3) { gtFitOk = true; render(); gtFitOk = false; return; }
+    if (el) el.scrollLeft = 0;
+  }
   document.querySelectorAll('[data-act="lapiz"]').forEach(b => b.classList.toggle('lpz-on', !!(window.Lapiz && Lapiz.abierto())));
 }
 function renderSafe() {
@@ -1590,9 +1608,22 @@ function arrSoltar() {
    v1.3.0 · GANTT (solo para ver). Barras de Tema con avance, línea base, hoy y tareas como puntos.
    El administrador aprueba / re-aprueba la línea base desde acá.
    ===================================================================== */
-S.gantt = Object.assign({ plan: '', escala: 'sem', cerrados: [] }, store.get('gantt', {}), { abiertos: [] });   // temas desplegados: solo en la sesión
+S.gantt = Object.assign({ plan: '', escala: 'sem', cerrados: [], ocultos: [], nivel: '' }, store.get('gantt', {}), { abiertos: [] });   // v1.6.0: ocultos = estados de tema apagados; nivel = botón marcado   // temas desplegados: solo en la sesión
 let gtPrimera = true;                                     // primera vez en la sesión: el Gantt se ubica en "hoy"
-function guardarGt() { store.set('gantt', { plan: S.gantt.plan, escala: S.gantt.escala, cerrados: S.gantt.cerrados }); }
+function guardarGt() { store.set('gantt', { plan: S.gantt.plan, escala: S.gantt.escala, cerrados: S.gantt.cerrados, ocultos: S.gantt.ocultos, nivel: S.gantt.nivel }); }
+// v1.6.0: ancho disponible para la escala "Completo"
+function gtAncho() { const el = $('#gt'); if (el && el.clientWidth) return el.clientWidth; const m = $('#main'); return Math.max(320, (m ? m.clientWidth : innerWidth) - (esCelular() ? 24 : 64)); }
+let gtFitOk = false;
+// v1.6.0: selector de nivel → arma plegados y desplegados
+function gtNivel(nv) {
+  const pr = proyectoActual(); if (!pr) return;
+  const g = S.gantt, planes = planesDe(pr.id).filter(p => p.activo);
+  g.nivel = nv; g.abiertos = []; g.cerrados = [];
+  if (nv === 'plan') g.cerrados = planes.map(p => p.id);
+  if (nv === 'eje') planes.forEach(p => ejesDe(p.id).forEach(pe => g.cerrados.push(pe.id)));
+  if (nv === 'tarea') g.abiertos = temasProyecto(pr.id).map(t => t.id);
+  guardarGt(); render();
+}
 const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 const ymd = d => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
 const dias = (a, b) => Math.round((D(b) - D(a)) / DAY);
@@ -1603,16 +1634,24 @@ function viewGantt() {
   if (!pr) return h + '<h1 class="title">Gantt</h1><div class="card empty">Todavía no hay un proyecto cargado.</div></div>';
   const g = S.gantt, planes = planesDe(pr.id).filter(p => p.activo);
   if (g.plan && !planes.some(p => p.id === g.plan)) g.plan = '';
-  const temas = temasProyecto(pr.id).filter(t => !g.plan || temaPadres(t).p.id === g.plan);
+  const temasPlan = temasProyecto(pr.id).filter(t => !g.plan || temaPadres(t).p.id === g.plan);
+  const ocu = new Set(g.ocultos || []);
+  const temas = temasPlan.filter(t => !ocu.has(t.estado));                   // v1.6.0: pastillas de estado
+  const fit = g.escala === 'fit';
   h += '<div class="row wrapr" style="margin-bottom:4px"><h1 class="title grow">Gantt</h1>' +
     '<span class="chip ' + (pr.lb ? 'acc' : '') + '" title="' + esc(lbTxt(pr)) + '">' + ic('flag') + esc(pr.lb ? 'Línea base v' + pr.lb : 'Sin línea base') + '</span>' +
     (isAdmin() ? '<button class="btn sm primary" data-act="gtAprobar">' + ic('check') + (pr.lb ? 'Re-aprobar línea base' : 'Aprobar plan') + '</button>' : '') + '</div>';
   h += '<p class="subtitle">' + esc(pr.nombre) + ' · ' + esc(lbTxt(pr)) + '</p>';
   h += '<div class="tb-tools">' + selFiltro('gtPlan', g.plan, 'Todos los planes', planes) +
-    '<div class="seg" role="group" aria-label="Escala"><button class="' + (g.escala === 'sem' ? 'on' : '') + '" data-act="gtEscala" data-v="sem">Semanas</button><button class="' + (g.escala === 'mes' ? 'on' : '') + '" data-act="gtEscala" data-v="mes">Meses</button></div>' +
-    '<button class="btn sm" data-act="gtHoy">' + ic('cal') + 'Hoy</button>' +
+    '<div class="seg" role="group" aria-label="Escala"><button class="' + (g.escala === 'sem' ? 'on' : '') + '" data-act="gtEscala" data-v="sem">Semanas</button><button class="' + (g.escala === 'mes' ? 'on' : '') + '" data-act="gtEscala" data-v="mes">Meses</button><button class="' + (fit ? 'on' : '') + '" data-act="gtEscala" data-v="fit" title="Todo el proyecto en el ancho de la pantalla">Completo</button></div>' +
+    '<div class="seg" role="group" aria-label="Nivel">' + [['plan', 'Plan'], ['eje', 'Eje'], ['tema', 'Tema'], ['tarea', 'Tarea']].map(([v, l]) => '<button class="' + (g.nivel === v ? 'on' : '') + '" data-act="gtNivel" data-v="' + v + '">' + l + '</button>').join('') + '</div>' +
+    (fit ? '' : '<button class="btn sm" data-act="gtHoy">' + ic('cal') + 'Hoy</button>') +
     '<span class="gt-ley"><span><i class="lg-bar"></i>Real (avance)</span>' + (pr.lb ? '<span><i class="lg-base"></i>Línea base</span>' : '') + '<span><i class="lg-hoy"></i>Hoy</span><span><i class="lg-dot"></i>Tarea</span></span></div>';
-  if (!temas.length) return h + '<div class="card empty">No hay temas para mostrar.</div></div>';
+  const ests = S.data.catalogos.estadosTema.filter(e => e.activo || temasPlan.some(t => t.estado === e.estado));
+  h += '<div class="gt-tools2"><span class="lb">Estados</span>' + ests.map(e => { const n = temasPlan.filter(t => t.estado === e.estado).length;
+    return '<button class="gt-pill' + (ocu.has(e.estado) ? ' off' : '') + '" data-act="gtEst" data-v="' + esc(e.estado) + '" style="--c:' + colorCss(e.color) + '" aria-pressed="' + !ocu.has(e.estado) + '"><i></i>' + esc(e.estado) + '<span class="n">' + n + '</span></button>'; }).join('') +
+    (ocu.size ? '<button class="gt-todos" data-act="gtEstTodos">Ver todos</button>' : '') + '</div>';
+  if (!temas.length) return h + '<div class="card empty">No hay temas para mostrar' + (ocu.size ? ' con los estados elegidos' : '') + '.</div></div>';
   // rango: del primer mes al último (fechas y línea base)
   let mn = temas[0].inicio, mx = temas[0].fin;
   temas.forEach(t => { [t.inicio, t.baseInicio].forEach(x => { if (x && x < mn) mn = x; }); [t.fin, t.baseFin].forEach(x => { if (x && x > mx) mx = x; }); });
@@ -1620,14 +1659,16 @@ function viewGantt() {
   const d0 = D(mn); d0.setDate(1);
   const d1 = D(mx); d1.setMonth(d1.getMonth() + 1, 0);
   const ini = ymd(d0), fin = ymd(d1);
-  const ppd = g.escala === 'sem' ? 5 : 1.8, W = Math.round((dias(ini, fin) + 1) * ppd), LBL = esCelular() ? 150 : 300;
+  const LBL = esCelular() ? 150 : 300, nd = dias(ini, fin) + 1;
+  const ppd = fit ? Math.max(0.2, (gtAncho() - LBL - 44) / nd) : g.escala === 'sem' ? 5 : 1.8;   // v1.6.0: "Completo" deja 44 px a la derecha para el % de la última barra
+  const W = fit ? Math.floor(nd * ppd) + 44 : Math.round(nd * ppd);
   const x = s => dias(ini, s) * ppd;
   // encabezado: meses (y semanas)
   let meses = '', lineas = '', semanas = '';
   for (let m = new Date(d0); m <= d1; m.setMonth(m.getMonth() + 1)) {
     const a = ymd(m), b = ymd(new Date(m.getFullYear(), m.getMonth() + 1, 0));
     const l = x(a), w = (dias(a, b) + 1) * ppd;
-    meses += '<div class="gt-mes" style="left:' + l + 'px;width:' + w + 'px">' + MESES[m.getMonth()] + (w > 60 ? ' ' + m.getFullYear() : '') + '</div>';
+    meses += '<div class="gt-mes" style="left:' + l + 'px;width:' + w + 'px" title="' + MESES[m.getMonth()] + ' ' + m.getFullYear() + '">' + (w > 60 ? MESES[m.getMonth()] + ' ' + m.getFullYear() : w > 30 ? MESES[m.getMonth()] : MESES[m.getMonth()][0]) + '</div>';
     lineas += '<div class="gt-vl" style="left:' + (LBL + l) + 'px"></div>';
   }
   let lunes0 = '';
@@ -1680,7 +1721,7 @@ function viewGantt() {
     });
   });
   const hoyL = hoy >= ini && hoy <= fin ? '<div class="gt-hoy" style="left:' + (LBL + x(hoy) + ppd / 2) + 'px" title="Hoy ' + fmtD(hoy) + '"></div>' : '';
-  h += '<div class="gt" id="gt" data-keep="gt" data-hoy="' + (hoy >= ini && hoy <= fin ? LBL + x(hoy) : '') + '"><div class="gt-in" style="width:' + (LBL + W) + 'px">' +
+  h += '<div class="gt' + (fit ? ' fit' : '') + '" id="gt" data-keep="gt" data-hoy="' + (hoy >= ini && hoy <= fin ? LBL + x(hoy) : '') + '"><div class="gt-in" style="width:' + (LBL + W) + 'px">' +
     '<div class="gt-row gt-head"><div class="gt-lbl" style="width:' + LBL + 'px">Tema</div><div class="gt-trk" style="width:' + W + 'px">' + meses + semanas + '</div></div>' +
     '<div class="gt-body">' + lineas + hoyL + filas + '</div></div></div>';
   return h + '</div>';
@@ -2328,10 +2369,13 @@ document.addEventListener('click', e => {
     case 'gtAprobar': aprobarBase(); break;
     case 'gtAprobarOk': { const pr = proyectoActual(); closeModal(); if (pr && isAdmin()) { encolar('base', pr.id, { accion: 'aprobar' }, 'Línea base de ' + pr.nombre); toast('Línea base v' + pr.lb + ' aprobada'); } break; }
     case 'gtEscala': S.gantt.escala = b.dataset.v; guardarGt(); gtPrimera = true; render(); break;
+    case 'gtNivel': gtNivel(b.dataset.v); break;                              // v1.6.0
+    case 'gtEst': { const o = new Set(S.gantt.ocultos); const v = b.dataset.v; if (o.has(v)) o.delete(v); else o.add(v); S.gantt.ocultos = Array.from(o); guardarGt(); render(); break; }
+    case 'gtEstTodos': S.gantt.ocultos = []; guardarGt(); render(); break;
     case 'gtHoy': gtIrHoy(true); break;
-    case 'gtTema': { const a = new Set(S.gantt.abiertos); if (a.has(id)) a.delete(id); else a.add(id); S.gantt.abiertos = Array.from(a); render(); break; }
+    case 'gtTema': { S.gantt.nivel = ''; const a = new Set(S.gantt.abiertos); if (a.has(id)) a.delete(id); else a.add(id); S.gantt.abiertos = Array.from(a); render(); break; }
     case 'gtTarea': { const y = tarea(id); if (!y) break; if (canTareaEstado(y)) formTarea(null, id); else openTema(y.temaId); break; }
-    case 'gtTog': { const c = new Set(S.gantt.cerrados); if (c.has(id)) c.delete(id); else c.add(id); S.gantt.cerrados = Array.from(c); guardarGt(); render(); break; }
+    case 'gtTog': { S.gantt.nivel = ''; const c = new Set(S.gantt.cerrados); if (c.has(id)) c.delete(id); else c.add(id); S.gantt.cerrados = Array.from(c); guardarGt(); render(); break; }
     case 'actMas': actLim += 150; render(); break;
     case 'resumen': (b.dataset.v === 'mail' ? copiarHtml(htmlResumen(), textoResumen('mail')) : copiarTexto(textoResumen(b.dataset.v))).then(okc => { toast(okc ? ({ wa: 'Copiado para WhatsApp', mail: 'Copiado para correo (con formato)', asunto: 'Asunto copiado' }[b.dataset.v]) : 'No se pudo copiar', okc ? '' : 'error'); if (okc) { b.classList.add('hecho'); setTimeout(() => b.classList.remove('hecho'), 1500); } }); break;
     case 'pzSacar': S.pz.items = S.pz.items.filter(x => x.id !== id); render(); break;
@@ -2416,11 +2460,11 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     boton: '#btnLapiz',
     archivo: () => 'miplan_' + S.view + '_' + ((proyectoActual() || {}).nombre || ''),
     aviso: m => toast(m),
-    alCambiar: () => { document.querySelectorAll('[data-act="lapiz"]').forEach(x => x.classList.toggle('lpz-on', Lapiz.abierto())); if (S.view === 'pizarra') pzFijar(Lapiz.abierto()); }
+    alCambiar: () => { document.querySelectorAll('[data-act="lapiz"]').forEach(x => x.classList.toggle('lpz-on', Lapiz.abierto())); if (S.view === 'pizarra') pzFijar(Lapiz.abierto()); if (S.view === 'gantt' && S.gantt.escala === 'fit' && !Lapiz.abierto()) render(); }
   });
   if (MQ_ABAJO.addEventListener) MQ_ABAJO.addEventListener('change', () => { if (appVisible()) renderNav(); });
   let rzT = null;
-  window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { if (appVisible() && S.view === 'pizarra') layoutPizarra(); }, 120); });
+  window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { if (appVisible() && S.view === 'pizarra') layoutPizarra(); if (appVisible() && S.view === 'gantt' && S.gantt.escala === 'fit' && !(window.Lapiz && Lapiz.abierto())) render(); }, 120); });   // v1.6.0: Completo se reajusta (no con el Lápiz abierto)
   if (MQ_CEL.addEventListener) MQ_CEL.addEventListener('change', () => { if (appVisible()) render(); });
   boot();
 })();
